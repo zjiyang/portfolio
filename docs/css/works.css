@@ -80,9 +80,16 @@
 }
 
 .record-text {
-  color: white;
+  color: #888;                   /* grey: quiet until it is needed */
   mix-blend-mode: difference;
   pointer-events: none;          /* clicks go through to the button on top */
+}
+
+/* white when the mouse is on the button, and while recording.
+   (the text layer sits before the button, so :has() is used to notice the hover) */
+body:has(.record-button:hover) .record-text,
+.record-text.is-recording {
+  color: white;
 }
 
 .record-text .rec-dot {
@@ -140,6 +147,7 @@
 }
 
 .dot {
+  position: relative;
   width: 12px;
   height: 12px;
   padding: 0;
@@ -149,21 +157,54 @@
   cursor: pointer;
 }
 
+/* an invisible area around each dot, so it is easy to tap with a finger (about 44 × 44px) */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+
+/* the work's name appears above a dot when the mouse is on it (from the button's data-label;
+   Coming soon has no data-label, so nothing shows for it) */
+.dot::before {
+  content: attr(data-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  color: white;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.dot:hover::before,
+.dot:focus-visible::before {
+  opacity: 1;
+}
+
 .dot:hover,
 .dot[aria-current] {
   background: white;             /* the dot of the work you are looking at is filled */
 }
 
-/* ---------- Ticker's input box (the piece makes it, the page styles it) ---------- */
+/* ---------- Ticker's input box and Apply button (the piece makes them, the page styles them) ---------- */
 
-.voice-input {
+.voice {
   position: fixed;
   left: 40px;
   bottom: 40px;
   z-index: 1;
-  width: min(320px, calc(100vw - 80px));
+  display: flex;
+  width: min(400px, calc(100vw - 80px));
+}
+
+.voice-input {
+  flex: 1;                       /* takes all the width the button leaves */
+  min-width: 0;
   padding: 8px 12px;
-  font: inherit;
   font-size: 14px;
   color: white;
   background: black;
@@ -175,21 +216,38 @@
   color: #999;
 }
 
-/* On a narrow screen: input at the bottom, caption above it,
-   dots at the top right, and the record button under the dots */
+.voice-apply {
+  flex: none;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: black;
+  background: white;
+  border: 1px solid white;
+  border-left: none;             /* sits right against the input box, like one piece */
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.voice-apply:hover {
+  opacity: 0.8;
+}
+
+/* On a narrow screen (phones), from the bottom up:
+   dots in the middle at the bottom, the input box above them, the caption above that.
+   The record button goes under the nav, on the right. Nothing sits on the nav's line. */
 @media (max-width: 700px) {
-  .caption {
-    left: 40px;
-    right: auto;
+  .work-dots {
+    gap: 24px;                   /* more room between dots for fingers */
+  }
+
+  .voice {
     bottom: 88px;
   }
 
-  .work-dots {
-    top: 40px;
-    right: 40px;
-    bottom: auto;
-    left: auto;
-    transform: none;
+  .caption {
+    left: 40px;
+    right: auto;
+    bottom: 136px;
   }
 
   .record {

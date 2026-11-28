@@ -76,17 +76,27 @@ export default function ticker(p) {
   // makeInput
   // Input: nothing
   // Returns: nothing
-  // What it does: makes the input box for the visitor's words.
+  // What it does: makes the input box for the visitor's words, with an Apply button.
   //   The piece makes it itself, so when the Works page switches to
   //   another work and removes this piece, the box goes away with it.
   // =====================================================
   function makeInput() {
+    const box = p.createDiv();                  // holds the input and the Apply button side by side
+    box.addClass('voice');                      // styled in css/works.css
+
     const input = p.createInput('');
-    input.addClass('voice-input');              // styled in css/works.css
-    input.attribute('placeholder', 'Type your voice and press Enter');
+    input.parent(box);
+    input.addClass('voice-input');
+    input.attribute('placeholder', 'Type your voice');
     input.attribute('aria-label', 'Type your own words for the ticker');
     input.attribute('autocomplete', 'off');
 
+    const apply = p.createButton('Apply');
+    apply.parent(box);
+    apply.addClass('voice-apply');
+
+    // Apply, or Enter in the box, puts the words on the rings
+    apply.mousePressed(() => setText(input.value()));
     input.elt.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         setText(input.value());

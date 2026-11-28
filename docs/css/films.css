@@ -30,9 +30,9 @@
 
 /* The video keeps 16:9, as big as fits:
    at most 1200px wide, not wider than the window, and not taller than the space left
-   (220px = nav, caption, dots and the page padding) */
+   (240px = nav, title and credit, dots and the page padding) */
 .film-video {
-  width: min(1200px, calc(100vw - 80px), calc((100vh - 220px) * 16 / 9));
+  width: min(1200px, calc(100vw - 80px), calc((100vh - 240px) * 16 / 9));
   aspect-ratio: 16 / 9;
   background: black;           /* shows while the video loads */
 }
@@ -47,7 +47,18 @@
 .film figcaption {
   margin-top: 12px;
   font-size: 14px;
+}
+
+.film-name {
+  display: block;
   font-weight: 600;
+}
+
+/* what I did on the film, e.g. "Director · Editor" */
+.film-credit {
+  display: block;
+  margin-top: 2px;
+  color: #777;
 }
 
 /* ---------- Dots: one per film ---------- */
@@ -62,6 +73,7 @@
 }
 
 .dot {
+  position: relative;
   width: 12px;
   height: 12px;
   padding: 0;
@@ -74,6 +86,33 @@
 .dot:hover,
 .dot[aria-current] {
   background: black;             /* the film you are watching is filled */
+}
+
+/* an invisible area around each dot, so it is easy to tap with a finger (about 44 × 44px) */
+.dot::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+}
+
+/* the film's name appears above a dot when the mouse is on it (taken from the button's aria-label) */
+.dot::before {
+  content: attr(aria-label);
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  white-space: nowrap;
+  color: black;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.dot:hover::before,
+.dot:focus-visible::before {
+  opacity: 1;
 }
 
 /* ---------- "More on Vimeo", bottom right ---------- */

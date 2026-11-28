@@ -15,20 +15,25 @@ import { createRecorder } from './lib/recorder.js';
 // To add a work: make works/<name>/sketch.js, import it above,
 // and add it to this list. Keep "Coming soon" last.
 // grownFrom: the days of the sketches the work grew from; each one links to that day.
+// slug: a short name for the address, so a work can be shared on its own (e.g. …/#faces).
 const WORKS = [
   {
     title: 'Ticker',
+    slug: 'ticker',        // the address of this work: …/portfolio/#ticker
     sketch: ticker,
     grownFrom: ['2026-11-19', '2026-11-21', '2026-11-22'],
   },
   {
     title: 'Faces',
+    slug: 'faces',
     sketch: faces,
     grownFrom: ['2026-11-15'],
   },
   {
     title: 'Coming soon',
+    slug: 'coming-soon',
     sketch: comingSoon,
+    placeholder: true,     // not a real work: its dot shows no name on hover
   },
 ];
 
@@ -57,6 +62,7 @@ function show(i) {
   }
   current = i;
   const work = WORKS[i];
+  history.replaceState(null, '', `#${work.slug}`);   // the address ends with #faces, so it can be shared
   piece = new p5(work.sketch, stage);
 
   dots.querySelectorAll('button').forEach((button, j) => {
@@ -178,8 +184,27 @@ WORKS.forEach((work, i) => {
   const button = document.createElement('button');
   button.className = 'dot';
   button.setAttribute('aria-label', work.title);
+  if (!work.placeholder) {
+    button.dataset.label = work.title;     // the name shown above the dot on hover (see works.css)
+  }
   button.addEventListener('click', () => show(i));
   dots.appendChild(button);
 });
 
-show(0);
+// =====================================================
+// workFromAddress
+// Input: nothing (reads the end of the address, e.g. #faces)
+// Returns: the number of that work in WORKS, or 0 (the first work) if there is none
+// =====================================================
+function workFromAddress() {
+  const slug = location.hash.slice(1);            // "#faces" → "faces"
+  const i = WORKS.findIndex((work) => work.slug === slug);
+  return i === -1 ? 0 : i;
+}
+
+// open the work named in the address; if someone changes the #name by hand, follow it
+show(workFromAddress());
+window.addEventListener('hashchange', () => {
+  const i = workFromAddress();
+  if (i !== current) show(i);
+});
