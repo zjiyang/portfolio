@@ -27,7 +27,8 @@ const FACE_TRIES = 20;   // if a face fits nowhere, try this many new (maybe sma
 const EVERY = 500;       // the first faces come every 500 ms = 2 a second, like 2026-11-15
 const SLOW_COUNT = 6;    // this many faces come at that slow pace
 const SPEED_UP = 0.88;   // after that, each wait is 88% of the one before
-const MIN_EVERY = 60;    // the shortest wait, in ms
+const MIN_EVERY = 30;    // the shortest wait, in ms (shorter than one frame: several faces per frame)
+const MAX_PER_FRAME = 4; // at most this many new faces in one frame, so big screens don't stutter
 
 // ---------- Pop: how a new face appears (a gentle one) ----------
 const POP_TIME = 0.25;   // seconds
@@ -112,9 +113,13 @@ export default function faces(p) {
   //   3. when nothing is moving any more, stop drawing until the next click or resize
   // =====================================================
   p.draw = () => {
-    if (!full && stage !== 'wave' && p.millis() - lastMs >= waitBefore(crowd.length)) {
-      lastMs = p.millis();
+    // add every face that is due by now (when the waits are shorter than a frame, several per frame)
+    if (p.millis() - lastMs > 1000) lastMs = p.millis() - waitBefore(crowd.length);   // after a long pause, don't rush to catch up
+    let added = 0;
+    while (!full && stage !== 'wave' && added < MAX_PER_FRAME && p.millis() - lastMs >= waitBefore(crowd.length)) {
+      lastMs += waitBefore(crowd.length);
       addFace();
+      added += 1;
     }
 
     const { waveDone, popping } = drawCrowd();
