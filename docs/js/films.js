@@ -3,11 +3,12 @@
 // Works the same way as the Works page, but the films are Vimeo videos.
 
 // ---------- The list of films, in order: one dot each ----------
-// To add a film: add { title, id } to this list.
+// To add a film: add { title, credit, id } to this list.
+// credit = what I did on the film, shown under the title
 // id = the number at the end of the Vimeo link, e.g. vimeo.com/232998879 → '232998879'
 const FILMS = [
-  { title: 'Six Pieces in Stargazer Album (Trailer)', id: '464024661' },
-  { title: 'stretch.', id: '232998879' },
+  { title: 'Six Pieces in Stargazer Album (Trailer)', credit: 'Director · Editor', id: '464024661' },
+  { title: 'stretch.', credit: 'Director · Editor', id: '232998879' },
 ];
 
 const player = document.getElementById('film-player');
@@ -29,7 +30,16 @@ function show(i) {
   // because the title is already written under it
   player.src = `https://player.vimeo.com/video/${film.id}?title=0&byline=0&portrait=0&autopause=0`;
   player.title = film.title;
-  caption.textContent = film.title;
+
+  // the title, and my role under it
+  caption.textContent = '';
+  const title = document.createElement('span');
+  title.className = 'film-name';
+  title.textContent = film.title;
+  const credit = document.createElement('span');
+  credit.className = 'film-credit';
+  credit.textContent = film.credit || '';
+  caption.append(title, credit);
 
   dots.querySelectorAll('button').forEach((button, j) => {
     if (j === i) {

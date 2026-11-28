@@ -93,3 +93,32 @@ iframe {
   object-position: left bottom;
   display: block;
 }
+
+/* ---------- Narrow screens (phones): one column ----------
+   The sketch on top, then the calendar, the note and the reference images under it */
+@media (max-width: 700px) {
+  #sketches {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  iframe {
+    width: 100%;
+  }
+
+  #side {
+    min-width: 0;
+  }
+
+  #note {
+    margin-top: 24px;
+  }
+
+  #big {
+    flex: none;
+  }
+
+  #big img {
+    height: auto;
+  }
+}
