@@ -62,6 +62,11 @@ const JUMP_TIME = 0.25;  // how long one face's jump lasts
 const SHOCK_JUMP = 0.08; // shocked: the face gets 8% bigger at the top of its jump
 const SMILE_JUMP = 0.04; // smiling: a softer jump
 
+// ---------- Shocked face: eyes and mouth turn round, keeping this face's own size ----------
+const SHOCK_EYE_ROUND = 0.9;    // shocked eyes are at least this tall for their width (1 = a circle)
+const SHOCK_MOUTH_ROUND = 0.8;  // the shocked mouth is at least this tall for its width
+const SHOCK_MOUTH_MAX = 120;    // the widest shocked mouth (880 units), so a big mouth is not huge
+
 // ---------- The 880 design ----------
 // Each face is designed on an 880 × 880 canvas (the size of the original sketch).
 // Face positions are in these 880 units, measured from the middle of the screen.
@@ -269,8 +274,10 @@ export default function faces(p) {
     const { a, b } = halfSize(spot.item.face);
     const cx = p.width / 2 + spot.item.x * SCALE;      // the face's center on screen
     const cy = p.height / 2 + spot.item.y * SCALE;
-    const rx = a * SCALE;                              // the hole when closed: just the face outline
-    const ry = b * SCALE;
+    // the hole when closed: the face outline, 1 pixel smaller, so the black overlaps the black line
+    // a little (edges in exactly the same place leave a thin light ring from anti-aliasing)
+    const rx = a * SCALE - 1;
+    const ry = b * SCALE - 1;
 
     // how much bigger the hole must get to uncover the farthest corner of the screen
     const corner = Math.max(
@@ -673,7 +680,7 @@ function randomFace(p) {
 // Returns: nothing
 // What it does: draws the face on an 880 × 880 area starting at (0, 0).
 //   calm:    the face as it was made
-//   shocked: eyes open wide, the mouth is a small O
+//   shocked: eyes open wide, the mouth opens into an O as wide as its own mouth
 //   smile:   eyes curve up like ^ ^, the mouth is a soft smile
 // =====================================================
 function drawFace(p, f, mood = 'calm') {
@@ -693,7 +700,8 @@ function drawFace(p, f, mood = 'calm') {
   p.strokeWeight(10 * LINE_BOOST);
   [-f.eyeDist / 2, f.eyeDist / 2].forEach((x) => {
     if (mood === 'shocked') {
-      p.ellipse(x, 0, f.eyeW * 1.15, f.eyeH * 1.4);             // wider and much taller
+      const w = f.eyeW * 1.15;                                   // a little wider
+      p.ellipse(x, 0, w, Math.max(f.eyeH * 1.4, w * SHOCK_EYE_ROUND));   // and round, even if the eye was thin
     } else if (mood === 'smile') {
       const w = Math.max(f.eyeW * 1.2, 24);                      // smiling eyes: an upward curve ^
       p.noFill();
@@ -719,8 +727,18 @@ function drawFace(p, f, mood = 'calm') {
   p.translate(SIZE / 2, f.mouthY);
   p.strokeWeight(10 * LINE_BOOST);
   if (mood === 'shocked') {
-    const o = Math.min(Math.max(f.mouthW * 0.35, 24), 60);      // the O's width: between 24 and 60
-    p.ellipse(0, 0, o, o * 1.25);                               // a little taller than wide
+    // an open, round mouth, as wide as this face's own mouth (24 to SHOCK_MOUTH_MAX)
+    let w = Math.min(Math.max(f.mouthW, 24), SHOCK_MOUTH_MAX);
+    let h = Math.max(f.mouthH, w * SHOCK_MOUTH_ROUND);
+    // keep it off the nose and inside the face (the gaps count the lines' thickness too):
+    // move it down if it would touch the nose; if there is still not enough room, shrink the whole O
+    const top = f.noseY + f.noseH + 25 * LINE_BOOST;      // the highest the mouth may reach
+    const bottom = SIZE / 2 + f.faceH / 2 - 15 * LINE_BOOST;   // the lowest (above the chin's line)
+    const fit = Math.min(1, (bottom - top) / h);
+    w *= fit;
+    h *= fit;
+    const y = Math.min(Math.max(0, top - f.mouthY + h / 2), bottom - f.mouthY - h / 2);
+    p.ellipse(0, y, w, h);
   } else if (mood === 'smile') {
     const w = Math.min(Math.max(f.mouthW, 60), 160);            // a relaxed smile: 60 to 160 wide
     p.noFill();
