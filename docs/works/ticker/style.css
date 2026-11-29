@@ -40,7 +40,8 @@
   opacity: 0.8;
 }
 
-@media (max-width: 700px) {
+/* narrow screens: above the dots (the same 1000px as css/works.css) */
+@media (max-width: 1000px) {
   .ticker-controls {
     bottom: 88px;
   }

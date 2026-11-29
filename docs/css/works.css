@@ -196,10 +196,12 @@ body:has(.record-button:hover) .record-text,
   background: white;             /* the dot of the work you are looking at is filled */
 }
 
-/* On a narrow screen (phones), from the bottom up:
+/* On a narrow screen (phones, and tablets held upright), from the bottom up:
    dots in the middle at the bottom, the input box above them, the caption above that.
-   The record button goes under the nav, on the right. Nothing sits on the nav's line. */
-@media (max-width: 700px) {
+   The record button goes under the nav, on the right. Nothing sits on the nav's line.
+   1000px: below this, the input box (400px, bottom left) and the caption (bottom right)
+   would run into the dots in the middle. */
+@media (max-width: 1000px) {
   .work-dots {
     gap: 24px;                   /* more room between dots for fingers */
   }

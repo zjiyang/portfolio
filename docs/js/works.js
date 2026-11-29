@@ -63,6 +63,11 @@ function show(i) {
   current = i;
   const work = WORKS[i];
   history.replaceState(null, '', `#${work.slug}`);   // the address ends with #faces, so it can be shared
+
+  // p5 reads the window size only once, when the page opens, and a new work starts from that.
+  // If the window changed since then, the new work would be the old size, so tell p5 the size now.
+  p5.prototype.windowWidth = window.innerWidth;
+  p5.prototype.windowHeight = window.innerHeight;
   piece = new p5(work.sketch, stage);
 
   dots.querySelectorAll('button').forEach((button, j) => {
