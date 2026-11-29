@@ -77,6 +77,18 @@ const SCALE = FACE_PX / AVG_FACE;
 // What it does: gives p its setup and draw, and listens for clicks on the faces
 // =====================================================
 export default function faces(p) {
+  // This work owns its stylesheet. Remove it when p5 removes the work.
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = new URL('style.css', import.meta.url).href;
+  document.head.appendChild(style);
+
+  const remove = p.remove.bind(p);
+  p.remove = () => {
+    style.remove();
+    remove();
+  };
+
   // every face placed so far: { face, x, y, bornAt, fromMood, toMood, changeAt }
   //   the face shows fromMood until changeAt (seconds), then toMood
   const crowd = [];
@@ -330,7 +342,7 @@ export default function faces(p) {
   // =====================================================
   function showMessage() {
     const box = p.createDiv(MESSAGE);
-    box.addClass('faces-message');    // styled in css/works.css
+    box.addClass('faces-message');    // styled in this work's style.css
     requestAnimationFrame(() => box.addClass('is-shown'));   // next frame: fade in
   }
 

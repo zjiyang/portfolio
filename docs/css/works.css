@@ -35,7 +35,7 @@
 }
 
 .works-page .site-nav a {
-  color: #888;
+  color: #888;                 /* flipped by difference: shows as #777 (--muted) on white */
 }
 
 .works-page .site-nav a:hover,
@@ -77,6 +77,12 @@
   font-size: 14px;
   line-height: 1;
   white-space: pre;              /* keep the two spaces in "00:12  Stop" */
+}
+
+/* Muted for now: the record button is hidden on every work.
+   Delete this rule to bring it back (the code in works.js and recorder.js is kept). */
+.record {
+  display: none;
 }
 
 .record-text {
@@ -148,10 +154,10 @@ body:has(.record-button:hover) .record-text,
 
 .dot {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   padding: 0;
-  border: 1px solid white;
+  border: 1.5px solid white;
   border-radius: 50%;            /* a square with fully round corners = a circle */
   background: transparent;
   cursor: pointer;
@@ -190,58 +196,12 @@ body:has(.record-button:hover) .record-text,
   background: white;             /* the dot of the work you are looking at is filled */
 }
 
-/* ---------- Ticker's input box and Apply button (the piece makes them, the page styles them) ---------- */
-
-.voice {
-  position: fixed;
-  left: 40px;
-  bottom: 40px;
-  z-index: 1;
-  display: flex;
-  width: min(400px, calc(100vw - 80px));
-}
-
-.voice-input {
-  flex: 1;                       /* takes all the width the button leaves */
-  min-width: 0;
-  padding: 8px 12px;
-  font-size: 14px;
-  color: white;
-  background: black;
-  border: 1px solid white;
-  border-radius: 0;
-}
-
-.voice-input::placeholder {
-  color: #999;
-}
-
-.voice-apply {
-  flex: none;
-  padding: 8px 14px;
-  font-size: 14px;
-  color: black;
-  background: white;
-  border: 1px solid white;
-  border-left: none;             /* sits right against the input box, like one piece */
-  border-radius: 0;
-  cursor: pointer;
-}
-
-.voice-apply:hover {
-  opacity: 0.8;
-}
-
 /* On a narrow screen (phones), from the bottom up:
    dots in the middle at the bottom, the input box above them, the caption above that.
    The record button goes under the nav, on the right. Nothing sits on the nav's line. */
 @media (max-width: 700px) {
   .work-dots {
     gap: 24px;                   /* more room between dots for fingers */
-  }
-
-  .voice {
-    bottom: 88px;
   }
 
   .caption {
@@ -253,26 +213,4 @@ body:has(.record-button:hover) .record-text,
   .record {
     top: 72px;
   }
-}
-
-/* ---------- Faces: the message after the last click ---------- */
-
-.faces-message {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  z-index: 2;
-  padding: 8px 12px;                  /* the same size as Ticker's input box */
-  font-size: 14px;
-  color: white;
-  background: black;
-  border: 1px solid white;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);   /* move back by half its own size, so its middle is the screen's middle */
-  opacity: 0;
-  transition: opacity 0.6s;
-}
-
-.faces-message.is-shown {
-  opacity: 1;
 }
