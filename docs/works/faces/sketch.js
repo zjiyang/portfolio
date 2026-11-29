@@ -1,13 +1,25 @@
 // Faces
 // Grown from the sketch of 2026-11-15.
 // In that sketch a new random face appeared twice a second and was gone the next moment.
-// Here every face is kept. Each new face finds an empty spot as close to the middle as it can,
-// right next to the faces already there, so a crowd grows from the center outward.
+// Here every face is kept, and the faces react to the visitor.
 //
-// When the crowd is full, it waits for the visitor. Each click on a face starts a wave from that face:
-//   shocked (mouth an O, eyes wide, a little jump) → smiling (smiling eyes) → shocked → smiling → ...
-// The wave spreads out, nearest faces first.
-// After MAX_CLICKS waves the faces are left alone: one more click shows a message in the middle instead.
+// The story, step by step:
+//   1. Grow: faces appear one by one, slowly at first, then faster and faster.
+//      Each one sits in the free spot closest to the middle, so a crowd grows from the center out.
+//      The faces can already be clicked (the mouse turns into a hand):
+//      one click and the rest of the crowd appears at full speed.
+//   2. Spotlight: click any face. Black closes in from the edges of the screen, like an old
+//      film's iris, until only that face is left. Then it is shocked.
+//   3. Click it again: the black opens out, and everyone else still has the face they had.
+//      A smile spreads from the edges inward. After a short wait, the chosen face smiles last.
+//   4. Waves: from now on, each click starts a wave from that face, nearest faces first:
+//      shocked (mouth an O, eyes wide, a little jump) → smiling → shocked → smiling → ...
+//   5. After MAX_CLICKS clicks, one more click shows MESSAGE in the middle instead.
+//
+// Size rule (the same as Ticker): things keep their size; a bigger window shows more space.
+//   Every face is the same size on screen, whatever the window.
+//   Make the window bigger: new faces (calm, as they were made) fill the new space.
+//   Make it smaller: the faces stay where they are; the window just shows less of them.
 //
 // Written in p5 instance mode: every p5 function starts with "p."
 
@@ -36,23 +48,26 @@ const POP_FROM = 0.85;   // the face starts at 85% of its size
 const POP_OVER = 0.6;    // how far it goes past full size before settling (0 = not at all)
 
 // ---------- Clicks ----------
-const MAX_CLICKS = 10;   // this many waves; the next click shows the message instead
-const MESSAGE = 'This crowd has had enough.';   // shown when the clicks are used up (reload for a new crowd)
+const MAX_CLICKS = 10;   // clicks on faces (spotlight and waves); the next click shows the message
+const MESSAGE = 'This crowd has had enough.';   // reload the page for a new crowd
 
-// ---------- The waves (in seconds) ----------
+// ---------- Spotlight (in seconds) ----------
+const IRIS_CLOSE = 0.6;        // for the black to close in around the face
+const IRIS_OPEN = 0.8;         // for the black to open out again
+const LAST_SMILE_WAIT = 0.6;   // after everyone else smiles, before the chosen face smiles too
+
+// ---------- Waves (in seconds) ----------
 const WAVE_TIME = 2.5;   // how long a wave takes to reach the farthest face
 const JUMP_TIME = 0.25;  // how long one face's jump lasts
 const SHOCK_JUMP = 0.08; // shocked: the face gets 8% bigger at the top of its jump
 const SMILE_JUMP = 0.04; // smiling: a softer jump
 
+// ---------- The 880 design ----------
 // Each face is designed on an 880 × 880 canvas (the size of the original sketch).
-// All positions below are in these 880 units, measured from the middle of the screen,
-// Design rule (the same as Ticker): things keep their size; a bigger window shows more space.
-// Every face has the same size on screen whatever the window. The crowd always fills the whole
-// window, staying just inside its edges. Make the window bigger and new faces fill the new space,
-// each with its own random expression: newcomers who missed the last wave (the next wave reaches them too).
-// Make the window smaller and the faces stay as they are; the window simply shows less of them.
+// Face positions are in these 880 units, measured from the middle of the screen.
+// SCALE turns 880 units into screen pixels, so an average face is FACE_PX pixels big.
 const SIZE = 880;
+const SCALE = FACE_PX / AVG_FACE;
 
 
 // =====================================================
@@ -65,14 +80,17 @@ export default function faces(p) {
   // every face placed so far: { face, x, y, bornAt, fromMood, toMood, changeAt }
   //   the face shows fromMood until changeAt (seconds), then toMood
   const crowd = [];
+  let layout = null;           // where faces may go: { limitX, limitY, gap } (see makeLayout)
   let lastMs = 0;              // when the last face was placed
   let full = true;             // true when no more faces fit (false while there is room to grow)
-  let clicks = 0;              // how many waves the visitor has started
+  let rush = false;            // true after the visitor clicks while the crowd is growing: grow at full speed
+  let clicks = 0;              // how many times the visitor has clicked a face (not while growing)
+  let spot = null;             // the spotlight: { item, startAt, mode: 'in' or 'out' }, or null
 
   // what the piece is doing now:
   //   'growing'  the first crowd is being made
   //   'waiting'  waiting for a click on a face
-  //   'wave'     a wave is spreading (clicks wait until it is done)
+  //   'wave'     something is moving: the black or a wave (clicks wait until it is done)
   //   'rest'     the clicks are used up; the message is showing
   let stage = 'growing';
   let nextMood = 'shocked';    // what the next click turns the faces into
@@ -80,16 +98,16 @@ export default function faces(p) {
   p.setup = () => {
     const canvas = p.createCanvas(p.windowWidth, p.windowHeight);
     canvas.mousePressed(onClick);     // only clicks on the canvas (not on the nav, dots or buttons)
-    p.crowdLayout = makeLayout(p);    // face size and the crowd's area
+    layout = makeLayout(p);
     full = false;
   };
 
   // The window changed size.
   // Bigger: the crowd's area grows, so keep adding faces into the new space.
-  // Smaller: viewScale() shrinks the whole crowd; just draw again.
+  // Smaller: nothing moves; just draw again.
   p.windowResized = () => {
     p.resizeCanvas(p.windowWidth, p.windowHeight);
-    if (growLayout(p)) {
+    if (growLayout(p, layout)) {
       full = false;
       p.loop();
     }
@@ -98,9 +116,14 @@ export default function faces(p) {
 
   // show a hand when the mouse is over a face that can be clicked
   p.mouseMoved = () => {
-    const canClick = stage === 'waiting' && faceAt(p.mouseX, p.mouseY);
+    const canClick = (stage === 'waiting' || (stage === 'growing' && !rush)) && faceAt(p.mouseX, p.mouseY);
+    // (in the spotlight, faceAt only finds the chosen face)
     p.cursor(canClick ? p.HAND : p.ARROW);
   };
+
+
+  // seconds since the piece started
+  const now = () => p.millis() / 1000;
 
 
   // =====================================================
@@ -114,10 +137,13 @@ export default function faces(p) {
   // =====================================================
   p.draw = () => {
     // add every face that is due by now (when the waits are shorter than a frame, several per frame)
-    if (p.millis() - lastMs > 1000) lastMs = p.millis() - waitBefore(crowd.length);   // after a long pause, don't rush to catch up
+    // after a click while growing, every wait is the shortest one
+    const wait = () => (rush ? MIN_EVERY : waitBefore(crowd.length));
+
+    if (p.millis() - lastMs > 1000) lastMs = p.millis() - wait();   // after a long pause, don't rush to catch up
     let added = 0;
-    while (!full && stage !== 'wave' && added < MAX_PER_FRAME && p.millis() - lastMs >= waitBefore(crowd.length)) {
-      lastMs += waitBefore(crowd.length);
+    while (!full && stage !== 'wave' && added < MAX_PER_FRAME && p.millis() - lastMs >= wait()) {
+      lastMs += wait();
       addFace();
       added += 1;
     }
@@ -125,7 +151,13 @@ export default function faces(p) {
     const { waveDone, popping } = drawCrowd();
 
     if (stage === 'wave' && waveDone) {
-      nextMood = nextMood === 'shocked' ? 'smile' : 'shocked';   // take turns
+      if (!spot) {
+        nextMood = nextMood === 'shocked' ? 'smile' : 'shocked';   // a wave ended: take turns
+      } else if (spot.mode === 'out') {
+        spot = null;                  // the spotlight is over: everyone smiles, so the next wave is a shock
+        nextMood = 'shocked';
+      }
+      // (spot.mode 'in' ended: the black is closed; wait for the click on the chosen face)
       stage = 'waiting';
     }
     if (stage === 'growing' && full && !popping) {
@@ -144,19 +176,18 @@ export default function faces(p) {
   // Input: nothing
   // Returns: nothing
   // What it does: tries a few new random faces; the first one that fits joins the crowd.
-  //   A new face always has its own random expression ('calm' = as it was made),
-  //   even if the others are shocked or smiling. If none fits, the crowd is full.
+  //   A new face is always 'calm' (as it was made), even if the others are shocked or smiling.
+  //   If none fits, the crowd is full.
   // =====================================================
   function addFace() {
-    const mood = 'calm';
     for (let t = 0; t < FACE_TRIES; t++) {
       const face = randomFace(p);
-      const spot = findSpot(p, face, crowd);
-      if (spot) {
+      const place = findSpot(p, layout, face, crowd);
+      if (place) {
         crowd.push({
-          face, x: spot.x, y: spot.y,
-          bornAt: p.millis() / 1000,
-          fromMood: mood, toMood: mood, changeAt: -Infinity,
+          face, x: place.x, y: place.y,
+          bornAt: now(),
+          fromMood: 'calm', toMood: 'calm', changeAt: -Infinity,
         });
         return;
       }
@@ -175,7 +206,7 @@ export default function faces(p) {
   //   with a jump right after it changes, and a gentle pop when it is new
   // =====================================================
   function drawCrowd() {
-    const s = p.millis() / 1000;
+    const s = now();
     p.background(255);
 
     let waveDone = true;
@@ -191,7 +222,102 @@ export default function faces(p) {
 
       drawItem(p, item, { mood, jump: jumpAt(t, size) * popAt(age) });
     });
+
+    if (spot) {
+      drawIris(irisAt(s));
+      const ends = spot.startAt + (spot.mode === 'in' ? IRIS_CLOSE : IRIS_OPEN);
+      if (s < ends) waveDone = false;                 // the black is still moving
+    }
     return { waveDone, popping };
+  }
+
+
+  // =====================================================
+  // irisAt
+  // Input: s = seconds now
+  // Returns: how open the black is: 1 = fully open (all faces show), 0 = closed around the chosen face
+  // =====================================================
+  function irisAt(s) {
+    if (spot.mode === 'in') {
+      return 1 - smooth((s - spot.startAt) / IRIS_CLOSE);
+    }
+    return smooth((s - spot.startAt) / IRIS_OPEN);
+  }
+
+
+  // =====================================================
+  // drawIris
+  // Input: k = how open the black is (0 to 1)
+  // Returns: nothing
+  // What it does: covers the whole screen with black, except an oval hole around the chosen face.
+  //   k = 0: the hole just fits the face; k = 1: the hole is bigger than the screen (no black)
+  // =====================================================
+  function drawIris(k) {
+    if (k >= 1) return;
+    const { a, b } = halfSize(spot.item.face);
+    const cx = p.width / 2 + spot.item.x * SCALE;      // the face's center on screen
+    const cy = p.height / 2 + spot.item.y * SCALE;
+    const rx = a * SCALE;                              // the hole when closed: just the face outline
+    const ry = b * SCALE;
+
+    // how much bigger the hole must get to uncover the farthest corner of the screen
+    const corner = Math.max(
+      Math.hypot(cx, cy), Math.hypot(p.width - cx, cy),
+      Math.hypot(cx, p.height - cy), Math.hypot(p.width - cx, p.height - cy));
+    const grow = p.lerp(1, corner / Math.min(rx, ry), k);
+
+    // the screen as a rectangle, with the oval cut out of it ("evenodd": the overlap is left empty)
+    const ctx = p.drawingContext;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, p.width, p.height);
+    ctx.ellipse(cx, cy, rx * grow, ry * grow, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'black';
+    ctx.fill('evenodd');
+    ctx.restore();
+  }
+
+
+  // =====================================================
+  // startSpotlight
+  // Input: item = the face that was clicked
+  // Returns: nothing
+  // What it does: the black starts to close in around the face;
+  //   the face is shocked once the black has closed
+  // =====================================================
+  function startSpotlight(item) {
+    spot = { item, startAt: now(), mode: 'in' };
+    item.fromMood = item.toMood;
+    item.toMood = 'shocked';
+    item.changeAt = now() + IRIS_CLOSE;
+  }
+
+
+  // =====================================================
+  // endSpotlight
+  // Input: nothing
+  // Returns: nothing
+  // What it does:
+  //   1. the black opens out (IRIS_OPEN seconds); the others show the faces they had
+  //   2. then a smile spreads from the farthest faces inward (WAVE_TIME seconds)
+  //   3. a short wait (LAST_SMILE_WAIT), then the chosen face, still shocked, is the last to smile
+  // =====================================================
+  function endSpotlight() {
+    const first = spot.item;
+    const howFar = distanceFrom(first);
+    const smileFrom = now() + IRIS_OPEN;             // the smiles start once the black has opened
+
+    spot.mode = 'out';
+    spot.startAt = now();
+    crowd.forEach((item) => {
+      item.fromMood = item.toMood;                   // keep the face it has until its turn
+      item.toMood = 'smile';
+      if (item === first) {
+        item.changeAt = smileFrom + WAVE_TIME + LAST_SMILE_WAIT;   // the last one, after a short wait
+      } else {
+        item.changeAt = smileFrom + (1 - howFar(item)) * WAVE_TIME;   // farthest first
+      }
+    });
   }
 
 
@@ -213,10 +339,24 @@ export default function faces(p) {
   // onClick
   // Input: nothing (uses where the mouse is)
   // Returns: nothing
-  // What it does: if a face was clicked while waiting, starts a wave from that face.
-  //   After MAX_CLICKS waves, the next click starts no wave: it shows the message instead.
+  // What it does, by stage:
+  //   growing: the first click on a face makes the rest of the crowd appear fast
+  //   waiting: a click on a face starts the next step of the story
+  //            (spotlight in → spotlight out → waves); after MAX_CLICKS, the message
+  //   anything else: the click does nothing
   // =====================================================
   function onClick() {
+    // while growing: a click on a face only makes the rest of the crowd appear fast
+    // (it is not one of the MAX_CLICKS waves)
+    if (stage === 'growing') {
+      if (!rush && faceAt(p.mouseX, p.mouseY)) {
+        rush = true;
+        lastMs = p.millis() - MIN_EVERY;   // start right away
+        p.cursor(p.ARROW);
+      }
+      return;
+    }
+
     if (stage !== 'waiting') return;
     const clicked = faceAt(p.mouseX, p.mouseY);
     if (!clicked) return;
@@ -229,7 +369,15 @@ export default function faces(p) {
     }
 
     clicks += 1;
-    startWave(clicked, nextMood);
+
+    if (spot) {
+      endSpotlight();                 // the black is closed: the chosen face was clicked again
+    } else if (clicked.toMood === 'calm') {
+      startSpotlight(clicked);        // the first click: the faces are still as they were made
+    } else {
+      startWave(clicked, nextMood);
+    }
+
     stage = 'wave';
     p.cursor(p.ARROW);
     p.loop();                         // start moving again
@@ -244,14 +392,26 @@ export default function faces(p) {
   //   the clicked face right away, the others later the farther they are from it
   // =====================================================
   function startWave(first, mood) {
-    const now = p.millis() / 1000;
-    const distance = (item) => Math.hypot(item.x - first.x, item.y - first.y);
-    const farthest = Math.max(...crowd.map(distance)) || 1;
+    const howFar = distanceFrom(first);
     crowd.forEach((item) => {
       item.fromMood = item.toMood;
       item.toMood = mood;
-      item.changeAt = now + distance(item) / farthest * WAVE_TIME;
+      item.changeAt = now() + howFar(item) * WAVE_TIME;
     });
+  }
+
+
+  // =====================================================
+  // distanceFrom
+  // Input: first = one face in the crowd
+  // Returns: a function: give it a face, it gives back how far that face is from first,
+  //   from 0 (first itself) to 1 (the farthest face in the crowd)
+  // What it does: used by the waves, so nearer faces change sooner (or later)
+  // =====================================================
+  function distanceFrom(first) {
+    const distance = (item) => Math.hypot(item.x - first.x, item.y - first.y);
+    const farthest = Math.max(...crowd.map(distance)) || 1;
+    return (item) => distance(item) / farthest;
   }
 
 
@@ -262,10 +422,10 @@ export default function faces(p) {
   // What it does: turns the point into 880 units, then checks each face's ellipse
   // =====================================================
   function faceAt(mx, my) {
-    const scale = viewScale(p);
-    const x = (mx - p.width / 2) / scale;
-    const y = (my - p.height / 2) / scale;
-    return crowd.find((item) => {
+    const x = (mx - p.width / 2) / SCALE;
+    const y = (my - p.height / 2) / SCALE;
+    const faces = spot ? [spot.item] : crowd;     // in the spotlight, only the chosen face is there
+    return faces.find((item) => {
       const { a, b } = halfSize(item.face);
       const dx = (x - item.x) / a;
       const dy = (y - item.y) / b;
@@ -304,6 +464,13 @@ function popAt(t) {
 }
 
 
+// smooth 0 → 1 (slow, fast, slow); below 0 stays 0, above 1 stays 1
+function smooth(t) {
+  t = Math.min(Math.max(t, 0), 1);
+  return t * t * (3 - 2 * t);
+}
+
+
 // =====================================================
 // jumpAt
 // Input: t = seconds since the face changed; size = how big the jump is (e.g. 0.08)
@@ -317,68 +484,35 @@ function jumpAt(t, size) {
 
 
 // =====================================================
-// faceScale
-// Input: nothing
-// Returns: how much to shrink the 880 design on screen
-// What it does: makes an average face FACE_PX pixels big, whatever the window size
-// =====================================================
-function faceScale() {
-  return FACE_PX / AVG_FACE;
-}
-
-
-// =====================================================
 // makeLayout
-// Input: p = the p5 instance (at the start of the piece)
+// Input: p = the p5 instance
 // Returns: { limitX, limitY, gap }, in 880 units:
 //   limitX, limitY: how far from the middle a face's edge may go
-//   gap: the space between faces
+//   gap: the smallest space between two faces
 // What it does: the crowd's area is the whole window, minus EDGE_PX at each edge
 // =====================================================
 function makeLayout(p) {
-  const scale = faceScale();
   return {
-    limitX: areaX(p),
-    limitY: areaY(p),
-    gap: GAP_PX / scale,
+    limitX: (p.width / 2 - EDGE_PX) / SCALE,
+    limitY: (p.height / 2 - EDGE_PX) / SCALE,
+    gap: GAP_PX / SCALE,
   };
-}
-
-// half the window's width / height in 880 units, minus the edge space
-function areaX(p) {
-  return (p.width / 2 - EDGE_PX) / faceScale();
-}
-function areaY(p) {
-  return (p.height / 2 - EDGE_PX) / faceScale();
 }
 
 
 // =====================================================
 // growLayout
-// Input: p = the p5 instance (after the window changed size)
+// Input: p = the p5 instance (after the window changed size); layout = from makeLayout
 // Returns: true if the crowd's area got bigger (so there is new space to fill)
 // What it does: the area only ever grows; on a smaller window the faces stay where they are
 //   and the window just shows less of them
 // =====================================================
-function growLayout(p) {
-  const layout = p.crowdLayout;
-  const newX = areaX(p);
-  const newY = areaY(p);
-  if (newX <= layout.limitX + 1 && newY <= layout.limitY + 1) return false;
-  layout.limitX = Math.max(layout.limitX, newX);
-  layout.limitY = Math.max(layout.limitY, newY);
+function growLayout(p, layout) {
+  const bigger = makeLayout(p);
+  if (bigger.limitX <= layout.limitX + 1 && bigger.limitY <= layout.limitY + 1) return false;
+  layout.limitX = Math.max(layout.limitX, bigger.limitX);
+  layout.limitY = Math.max(layout.limitY, bigger.limitY);
   return true;
-}
-
-
-// =====================================================
-// viewScale
-// Input: nothing
-// Returns: how much to shrink the 880 design on screen
-// What it does: always the same as faceScale(): faces never change size with the window
-// =====================================================
-function viewScale() {
-  return faceScale();
 }
 
 
@@ -403,15 +537,15 @@ function halfSize(face) {
 
 // =====================================================
 // fits
-// Input: p = the p5 instance; face = a new face; x, y = where to put it; crowd = faces already placed
+// Input: layout = from makeLayout; face = a new face; x, y = where to put it; crowd = faces already placed
 // Returns: true if the face can go there
 // What it does:
 //   1. the face must stay inside the screen edges
 //   2. for each face already placed: the distance between the two centers must be
 //      bigger than both edges in that direction, plus a small gap
 // =====================================================
-function fits(p, face, x, y, crowd) {
-  const { limitX, limitY, gap } = p.crowdLayout;
+function fits(layout, face, x, y, crowd) {
+  const { limitX, limitY, gap } = layout;
   const { a, b } = halfSize(face);
   if (Math.abs(x) + a > limitX || Math.abs(y) + b > limitY) return false;
 
@@ -429,18 +563,19 @@ function fits(p, face, x, y, crowd) {
 
 // =====================================================
 // findSpot
-// Input: p = the p5 instance; face = a new face; crowd = faces already placed
+// Input: p = the p5 instance (for random); layout = from makeLayout; face = a new face;
+//   crowd = faces already placed
 // Returns: { x, y } of the best free spot, or null if there is none
 // What it does: the first face goes in the middle. After that,
 //   it tests many random spots and keeps the free one closest to the middle,
 //   so the new face sits right next to the crowd
 // =====================================================
-function findSpot(p, face, crowd) {
+function findSpot(p, layout, face, crowd) {
   if (crowd.length === 0) {
-    return fits(p, face, 0, 0, crowd) ? { x: 0, y: 0 } : null;
+    return fits(layout, face, 0, 0, crowd) ? { x: 0, y: 0 } : null;
   }
 
-  const { limitX, limitY } = p.crowdLayout;
+  const { limitX, limitY } = layout;
 
   let best = null;
   let bestDist = Infinity;
@@ -448,7 +583,7 @@ function findSpot(p, face, crowd) {
     const x = p.random(-limitX, limitX);
     const y = p.random(-limitY, limitY);
     const d = x * x + y * y;
-    if (d < bestDist && fits(p, face, x, y, crowd)) {
+    if (d < bestDist && fits(layout, face, x, y, crowd)) {
       best = { x, y };
       bestDist = d;
     }
@@ -469,7 +604,7 @@ function findSpot(p, face, crowd) {
 function drawItem(p, item, { mood = 'calm', jump = 1 } = {}) {
   p.push();
   p.translate(p.width / 2, p.height / 2);
-  p.scale(viewScale(p));
+  p.scale(SCALE);
   p.translate(item.x, item.y);           // the face's center
   p.scale(jump);                         // the jump grows the face around its center
   p.translate(-SIZE / 2, -SIZE / 2);     // drawFace draws around (440, 440)
