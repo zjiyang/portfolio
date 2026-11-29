@@ -41,6 +41,18 @@ const SPEED_REF = 308;      // ring radius on screen in 2026-11-22;
 // What it does: gives p its preload, setup and draw, plus p.setText() for the page to call
 // =====================================================
 export default function ticker(p) {
+  // This work owns its stylesheet. Remove it when p5 removes the work.
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = new URL('style.css', import.meta.url).href;
+  document.head.appendChild(style);
+
+  const remove = p.remove.bind(p);
+  p.remove = () => {
+    style.remove();
+    remove();
+  };
+
   let font;
   let words = START_WORDS;
 
@@ -82,18 +94,18 @@ export default function ticker(p) {
   // =====================================================
   function makeInput() {
     const box = p.createDiv();                  // holds the input and the Apply button side by side
-    box.addClass('voice');                      // styled in css/works.css
+    box.addClass('ticker-controls');           // styled in this work's style.css
 
     const input = p.createInput('');
     input.parent(box);
-    input.addClass('voice-input');
+    input.addClass('ticker-input');
     input.attribute('placeholder', 'Type your voice');
     input.attribute('aria-label', 'Type your own words for the ticker');
     input.attribute('autocomplete', 'off');
 
     const apply = p.createButton('Apply');
     apply.parent(box);
-    apply.addClass('voice-apply');
+    apply.addClass('ticker-apply');
 
     // Apply, or Enter in the box, puts the words on the rings
     apply.mousePressed(() => setText(input.value()));

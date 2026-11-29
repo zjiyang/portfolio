@@ -10,16 +10,16 @@
 }
 
 .site-nav a {
-  color: #999;
+  color: var(--muted);
   text-decoration: none;
 }
 
 .site-nav a:hover {
-  color: black;
+  color: var(--text);
 }
 
 /* the link of the page you are on (aria-current="page") */
 .site-nav a[aria-current] {
-  color: black;
+  color: var(--text);
   font-weight: 600;
 }

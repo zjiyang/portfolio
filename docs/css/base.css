@@ -7,10 +7,21 @@
    @import must be the first rule in the file. */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
+/* The site's colors. Change one line here and every page follows.
+   --text:   the main text, near-black (softer than pure black on white)
+   --muted:  quieter text: nav links, labels, credits
+   --accent: the selection background for text on About */
+:root {
+  --text: #111;
+  --muted: #999;
+  --accent: #ffd500bd;
+}
+
 body {
   margin: 0;
   padding: 40px;
   font-family: sans-serif;            /* the browser's sans-serif (Helvetica on a Mac) */
+  color: var(--text);
 }
 
 /* Buttons and input boxes don't take the page's font by default (an old browser rule);

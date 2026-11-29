@@ -1,0 +1,47 @@
+/* Ticker controls: created and removed by sketch.js. */
+
+.ticker-controls {
+  position: fixed;
+  left: 40px;
+  bottom: 40px;
+  z-index: 1;
+  display: flex;
+  width: min(400px, calc(100vw - 80px));
+}
+
+.ticker-input {
+  flex: 1;                       /* takes all the width the button leaves */
+  min-width: 0;
+  padding: 8px 12px;
+  font-size: 14px;
+  color: white;
+  background: black;
+  border: 1px solid white;
+  border-radius: 0;
+}
+
+.ticker-input::placeholder {
+  color: #999;
+}
+
+.ticker-apply {
+  flex: none;
+  padding: 8px 14px;
+  font-size: 14px;
+  color: black;
+  background: white;
+  border: 1px solid white;
+  border-left: none;             /* sits right against the input box, like one piece */
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.ticker-apply:hover {
+  opacity: 0.8;
+}
+
+@media (max-width: 700px) {
+  .ticker-controls {
+    bottom: 88px;
+  }
+}
