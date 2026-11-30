@@ -40,20 +40,20 @@ iframe {
   width: 40px;
   height: 40px;
   border: 1px solid #ccc;
-  background: white;
+  background: var(--white);
   color: #ccc;
   font-size: 14px;
 }
 
 .day.has-sketch {
-  border-color: black;
-  color: black;
+  border-color: var(--black);
+  color: var(--black);
   cursor: pointer;
 }
 
 .day.active {
-  background: black;
-  color: white;
+  background: var(--black);
+  color: var(--white);
 }
 
 /* ---------- Note under the calendar (note.html) ---------- */

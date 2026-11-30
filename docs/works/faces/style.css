@@ -7,9 +7,9 @@
   z-index: 2;
   padding: 8px 12px;                  /* the same size as Ticker's input box */
   font-size: 14px;
-  color: white;
-  background: black;
-  border: 1px solid white;
+  color: var(--white);
+  background: var(--black);
+  border: 1px solid var(--white);
   white-space: nowrap;
   transform: translate(-50%, -50%);   /* move back by half its own size, so its middle is the screen's middle */
   opacity: 0;

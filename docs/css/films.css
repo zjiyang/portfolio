@@ -30,11 +30,11 @@
 
 /* The video keeps 16:9, as big as fits:
    at most 1200px wide, not wider than the window, and not taller than the space left
-   (240px = nav, title and credit, dots and the page padding) */
+   (160px = nav, title and credit, and dots; plus the page padding at the top and bottom) */
 .film-video {
-  width: min(1200px, calc(100vw - 80px), calc((100vh - 240px) * 16 / 9));
+  width: min(1200px, calc(100vw - 2 * var(--edge)), calc((100vh - 160px - 2 * var(--edge)) * 16 / 9));
   aspect-ratio: 16 / 9;
-  background: black;           /* shows while the video loads */
+  background: var(--black);    /* shows while the video loads */
 }
 
 .film-video iframe {
@@ -66,7 +66,7 @@
 .film-dots {
   position: fixed;
   left: 50%;
-  bottom: 40px;
+  bottom: var(--edge);
   display: flex;
   gap: 16px;
   transform: translateX(-50%);   /* move left by half its own width, so it sits in the middle */
@@ -77,7 +77,7 @@
   width: 12px;
   height: 12px;
   padding: 0;
-  border: 1px solid black;
+  border: 1px solid var(--black);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -85,7 +85,7 @@
 
 .dot:hover,
 .dot[aria-current] {
-  background: black;             /* the film you are watching is filled */
+  background: var(--black);      /* the film you are watching is filled */
 }
 
 /* an invisible area around each dot, so it is easy to tap with a finger (about 44 × 44px) */
@@ -119,8 +119,8 @@
 
 .more {
   position: fixed;
-  right: 40px;
-  bottom: 40px;
+  right: var(--edge);
+  bottom: var(--edge);
   margin: 0;
   font-size: 13px;
   color: var(--muted);

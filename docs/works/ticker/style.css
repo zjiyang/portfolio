@@ -2,11 +2,11 @@
 
 .ticker-controls {
   position: fixed;
-  left: 40px;
-  bottom: 40px;
+  left: var(--edge);
+  bottom: var(--edge);
   z-index: 1;
   display: flex;
-  width: min(400px, calc(100vw - 80px));
+  width: min(400px, calc(100vw - 2 * var(--edge)));
 }
 
 .ticker-input {
@@ -14,9 +14,9 @@
   min-width: 0;
   padding: 8px 12px;
   font-size: 14px;
-  color: white;
-  background: black;
-  border: 1px solid white;
+  color: var(--white);
+  background: var(--black);
+  border: 1px solid var(--white);
   border-radius: 0;
 }
 
@@ -28,9 +28,9 @@
   flex: none;
   padding: 8px 14px;
   font-size: 14px;
-  color: black;
-  background: white;
-  border: 1px solid white;
+  color: var(--black);
+  background: var(--white);
+  border: 1px solid var(--white);
   border-left: none;             /* sits right against the input box, like one piece */
   border-radius: 0;
   cursor: pointer;
@@ -43,6 +43,6 @@
 /* narrow screens: above the dots (the same 1000px as css/works.css) */
 @media (max-width: 1000px) {
   .ticker-controls {
-    bottom: 88px;
+    bottom: calc(var(--edge) + 48px);   /* above the dots */
   }
 }
