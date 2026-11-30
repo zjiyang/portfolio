@@ -9,6 +9,7 @@
 // Written in p5 instance mode: every p5 function starts with "p."
 
 import { lerp, phase } from '../../js/lib/motion.js';
+import { BLACK, WHITE } from '../../js/lib/colors.js';
 
 // The font sits next to this file. new URL(..., import.meta.url) means
 // "start from where THIS js file is", so the path works from any page.
@@ -153,8 +154,8 @@ export default function ticker(p) {
 
     if (darkLabel) darkLabel.remove();
     if (lightLabel) lightLabel.remove();
-    darkLabel = makeLabel(t, 0, 255, fontSize, C);
-    lightLabel = makeLabel(t, 255, 0, fontSize, C);
+    darkLabel = makeLabel(t, BLACK, WHITE, fontSize, C);
+    lightLabel = makeLabel(t, WHITE, BLACK, fontSize, C);
 
     offsets = [];
     for (let i = 0; i < rowN; i++) {
@@ -197,7 +198,7 @@ export default function ticker(p) {
 
 
   p.draw = () => {
-    p.background(255);
+    p.background(WHITE);
 
     // flat 3D (no perspective); near and far are wide so the big rings are never cut off
     p.ortho(-p.width / 2, p.width / 2, -p.height / 2, p.height / 2, -10000, 10000);

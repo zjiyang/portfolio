@@ -23,11 +23,13 @@
 //
 // Written in p5 instance mode: every p5 function starts with "p."
 
+import { BLACK, WHITE } from '../../js/lib/colors.js';
+
 // ---------- Crowd ----------
 const FACE_PX = 100;     // how big an average face is on screen, in pixels (the same on any window)
 const AVG_FACE = 620;    // the average face width / height in the 880 design (faces are 489 to 800)
 const GAP_PX = 3;        // the smallest space between two faces, in screen pixels
-const LINE_BOOST = 1.8;  // lines are this many times thicker than the shrunk 11-15 drawing,
+const LINE_BOOST = 2.1;  // lines are this many times thicker than the shrunk 11-15 drawing,
                          // because thin lines look too light when a face is this small
 const EDGE_PX = 8;       // the space between the crowd and the window's edges, in pixels
 
@@ -224,7 +226,7 @@ export default function faces(p) {
   // =====================================================
   function drawCrowd() {
     const s = now();
-    p.background(255);
+    p.background(WHITE);
 
     let waveDone = true;
     let popping = false;
@@ -291,7 +293,7 @@ export default function faces(p) {
     ctx.beginPath();
     ctx.rect(0, 0, p.width, p.height);
     ctx.ellipse(cx, cy, rx * grow, ry * grow, 0, 0, Math.PI * 2);
-    ctx.fillStyle = 'black';
+    ctx.fillStyle = BLACK;
     ctx.fill('evenodd');
     ctx.restore();
   }
@@ -684,8 +686,8 @@ function randomFace(p) {
 //   smile:   eyes curve up like ^ ^, the mouth is a soft smile
 // =====================================================
 function drawFace(p, f, mood = 'calm') {
-  p.stroke(0);
-  p.fill(255);
+  p.stroke(BLACK);
+  p.fill(WHITE);
 
   // face
   p.push();
@@ -706,7 +708,7 @@ function drawFace(p, f, mood = 'calm') {
       const w = Math.max(f.eyeW * 1.2, 24);                      // smiling eyes: an upward curve ^
       p.noFill();
       p.arc(x, w * 0.2, w, w * 0.8, p.PI, p.TWO_PI);
-      p.fill(255);
+      p.fill(WHITE);
     } else {
       p.ellipse(x, 0, f.eyeW, f.eyeH);
     }
@@ -715,9 +717,9 @@ function drawFace(p, f, mood = 'calm') {
 
   // nose
   p.push();
-  p.fill(0);
+  p.fill(BLACK);
   p.translate(SIZE / 2, f.noseY);
-  p.strokeWeight(3 * LINE_BOOST);
+  p.strokeWeight(6 * LINE_BOOST);
   p.strokeJoin(p.ROUND);
   p.triangle(0, 0, -f.noseW, f.noseH, 0, f.noseH);
   p.pop();

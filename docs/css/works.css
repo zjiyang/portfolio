@@ -19,7 +19,7 @@
 }
 
 /* ---------- Things on top of the piece ----------
-   They sit 40px from the window's edges: the same as the page padding on the other pages,
+   They sit var(--edge) from the window's edges: the same as the page padding on the other pages,
    so the nav is in exactly the same place on every page.
    mix-blend-mode: difference flips the color under it:
    white text shows black on white stripes and white on black stripes,
@@ -27,8 +27,8 @@
 
 .works-page .site-nav {
   position: fixed;
-  top: 40px;
-  left: 40px;
+  top: var(--edge);
+  left: var(--edge);
   z-index: 1;                  /* above the piece */
   margin: 0;
   mix-blend-mode: difference;
@@ -45,8 +45,8 @@
 
 .caption {
   position: fixed;
-  right: 40px;
-  bottom: 40px;
+  right: var(--edge);
+  bottom: var(--edge);
   z-index: 1;
   margin: 0;
   font-size: 13px;
@@ -66,8 +66,8 @@
 
 .record {
   position: fixed;
-  top: 40px;
-  right: 40px;
+  top: var(--edge);
+  right: var(--edge);
   z-index: 1;
   display: flex;
   align-items: center;
@@ -144,7 +144,7 @@ body:has(.record-button:hover) .record-text,
 .work-dots {
   position: fixed;
   left: 50%;
-  bottom: 40px;
+  bottom: var(--edge);
   z-index: 1;
   display: flex;
   gap: 16px;
@@ -207,12 +207,12 @@ body:has(.record-button:hover) .record-text,
   }
 
   .caption {
-    left: 40px;
+    left: var(--edge);
     right: auto;
-    bottom: 136px;
+    bottom: calc(var(--edge) + 96px);   /* above the input box */
   }
 
   .record {
-    top: 72px;
+    top: calc(var(--edge) + 32px);      /* under the nav */
   }
 }

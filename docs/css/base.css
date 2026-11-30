@@ -8,20 +8,28 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
 
 /* The site's colors. Change one line here and every page follows.
-   --text:   the main text, near-black (softer than pure black on white)
+   --black, --white: the site's black and white, a little softer than pure black and white.
+             The works read them too (through js/lib/colors.js), so this is the only place to change them.
+   --text:   the main text
    --muted:  quieter text: nav links, labels, credits
-   --accent: the selection background for text on About */
+   --accent: the selection background for text on About
+   --edge:   the space between the window's edges and everything on the page.
+             The page padding, and everything that floats near an edge, uses it. */
 :root {
-  --text: #111;
+  --black: #171717;
+  --white: #ffffff;
+  --text: var(--black);
   --muted: #999;
   --accent: #ffd500bd;
+  --edge: 21px;
 }
 
 body {
   margin: 0;
-  padding: 40px;
+  padding: var(--edge);
   font-family: sans-serif;            /* the browser's sans-serif (Helvetica on a Mac) */
   color: var(--text);
+  background: var(--white);
 }
 
 /* Buttons and input boxes don't take the page's font by default (an old browser rule);
