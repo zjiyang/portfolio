@@ -6,6 +6,7 @@
   <title>Films · Jiyang Zhang</title>
   <link rel="stylesheet" href="../css/base.css">
   <link rel="stylesheet" href="../css/nav.css">
+  <link rel="stylesheet" href="../css/info.css">
   <link rel="stylesheet" href="../css/films.css">
 </head>
 <body class="films-page">
@@ -19,19 +20,39 @@
   <main class="films">
     <!-- One film at a time, in the middle of the screen. js/films.js fills it in. -->
     <figure class="film">
+      <!-- One line above the video, what you see at a glance (js/films.js fills it in):
+           the name on the left, the type in the middle, the year on the right.
+           Everything else (my role, the people in it, About) is in More info under the video. -->
+      <figcaption class="film-line">
+        <span class="film-name" id="film-name"></span>
+        <span class="film-type" id="film-type"></span>
+        <span class="film-year" id="film-year"></span>
+      </figcaption>
       <div class="film-video">
         <iframe id="film-player"
                 allow="autoplay; fullscreen; picture-in-picture; clipboard-write; encrypted-media; web-share"
                 referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
-      <figcaption id="film-title"></figcaption>
     </figure>
+
+    <!-- More info, right under the title and my role, lined up with the video's left edge.
+         It opens in place: the text unfolds below, and the page gets longer if it needs to.
+         The look is shared with the Works page (css/info.css, js/lib/info-panel.js). -->
+    <div class="film-info-area">
+      <button class="more-info" id="more-info" type="button"
+              aria-expanded="false" aria-controls="info-panel">More info</button>
+      <section class="film-info" id="info-panel" aria-label="About this film" inert>
+        <button class="close-info" id="close-info" type="button" aria-label="Close">Close (×)</button>
+        <dl class="info-list" id="info-list"></dl>
+      </section>
+    </div>
   </main>
+
+  <!-- A quiet link in the bottom right corner of the screen: less important than More info -->
+  <p class="more-on-vimeo"><a href="https://vimeo.com/yidingya">More on Vimeo</a></p>
 
   <!-- One dot per film; js/films.js makes the buttons -->
   <div class="film-dots" id="film-dots" role="group" aria-label="Choose a film"></div>
-
-  <p class="more">More on <a href="https://vimeo.com/yidingya">Vimeo</a></p>
 
   <script type="module" src="../js/films.js"></script>
 </body>

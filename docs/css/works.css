@@ -1,10 +1,32 @@
 /* works.css
    Styles for the Works page: the piece fills the whole screen,
-   and the nav, the input box and the caption float on top of it. */
+   and the nav, the dots, "More info" and the input box float on top of it.
+   "More info" opens the text about the work: it comes up from the bottom
+   and pushes the whole scene (the piece and its dots) up. */
 
 /* no scrollbars: the page is exactly one screen */
 .works-page {
   overflow: hidden;
+}
+
+/* ---------- More info ----------
+   More info, the text that comes up and Close (×) are shared with the Films page:
+   see css/info.css and js/lib/info-panel.js. Here is only what Works does differently. */
+
+/* ---------- The scene: the piece and everything that belongs to it ---------- */
+
+/* The scene fills the screen. Things inside it with position: fixed
+   are placed inside the scene (because it has a transform), so they all move together. */
+.scene {
+  position: fixed;
+  inset: 0;
+  transform: translateY(0);
+  transition: var(--move);
+}
+
+/* More info is open: move the scene up by the height of the text (--info-h, set by works.js) */
+.info-open .scene {
+  transform: translateY(calc(-1 * var(--info-h, 0px)));
 }
 
 /* ---------- The piece: the whole screen, behind everything ---------- */
@@ -43,19 +65,54 @@
   color: white;
 }
 
-.caption {
-  position: fixed;
-  right: var(--edge);
-  bottom: var(--edge);
-  z-index: 1;
-  margin: 0;
-  font-size: 13px;
+
+/* On Works, More info belongs to the scene: it moves up with it,
+   and it flips black/white like the nav, so it can be read on any work */
+.works-page .more-info {
   color: white;
   mix-blend-mode: difference;
 }
 
-.caption a:hover {
-  opacity: 0.6;                /* no underline (see base.css); fades a little under the mouse */
+
+/* While the text is open, the dots can't be clicked:
+   switching works would change the text's height and make everything jump.
+   Close the text first (Close (×)), then switch. */
+.info-open .work-dots {
+  pointer-events: none;
+  opacity: 0.3;                /* faded: shows they are resting for now */
+}
+
+.work-dots {
+  transition: opacity 0.5s;
+}
+
+/* While the text is open, the work's name above the dots fades away:
+   the name is already in the text (Name). */
+.info-open .work-name {
+  opacity: 0;
+}
+
+.work-name {
+  transition: opacity 0.5s;
+}
+
+
+
+/* ---------- The name of the work on show, above the dots ---------- */
+
+.work-name {
+  font-size: 13px;
+  line-height: 1.15;
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--edge) + 15px + 10px);   /* the dots (15px) and a 10px gap */
+  z-index: 1;
+  margin: 0;
+  white-space: nowrap;
+  color: white;
+  transform: translateX(-50%);   /* move left by half its own width, so it sits in the middle */
+  mix-blend-mode: difference;
+  pointer-events: none;
 }
 
 /* ---------- Record button: top right ----------
@@ -170,49 +227,30 @@ body:has(.record-button:hover) .record-text,
   inset: -16px;
 }
 
-/* the work's name appears above a dot when the mouse is on it (from the button's data-label;
-   Coming soon has no data-label, so nothing shows for it) */
-.dot::before {
-  content: attr(data-label);
-  position: absolute;
-  bottom: calc(100% + 10px);
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 12px;
-  white-space: nowrap;
-  color: white;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-
-.dot:hover::before,
-.dot:focus-visible::before {
-  opacity: 1;
-}
-
 .dot:hover,
 .dot[aria-current] {
   background: white;             /* the dot of the work you are looking at is filled */
 }
 
-/* On a narrow screen (phones, and tablets held upright), from the bottom up:
-   dots in the middle at the bottom, the input box above them, the caption above that.
+/* On a narrow screen (phones, and tablets held upright):
+   More info stays at the bottom left, next to the dots (it is short, so they don't meet);
+   Ticker's input box moves up above the dots and the work's name (see works/ticker/style.css).
    The record button goes under the nav, on the right. Nothing sits on the nav's line.
-   1000px: below this, the input box (400px, bottom left) and the caption (bottom right)
-   would run into the dots in the middle. */
+   1000px: below this, the input box (400px, bottom right) would run into the dots in the middle. */
 @media (max-width: 1000px) {
   .work-dots {
     gap: 24px;                   /* more room between dots for fingers */
   }
 
-  .caption {
-    left: var(--edge);
-    right: auto;
-    bottom: calc(var(--edge) + 96px);   /* above the input box */
-  }
 
   .record {
     top: calc(var(--edge) + 32px);      /* under the nav */
+  }
+}
+
+/* people who turned off motion on their computer: the text opens and closes at once */
+@media (prefers-reduced-motion: reduce) {
+  .scene {
+    transition: none;
   }
 }

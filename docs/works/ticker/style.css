@@ -2,7 +2,7 @@
 
 .ticker-controls {
   position: fixed;
-  left: var(--edge);
+  right: var(--edge);             /* bottom right: bottom left is for More info */
   bottom: var(--edge);
   z-index: 1;
   display: flex;
@@ -43,6 +43,8 @@
 /* narrow screens: above the dots (the same 1000px as css/works.css) */
 @media (max-width: 1000px) {
   .ticker-controls {
-    bottom: calc(var(--edge) + 48px);   /* above the dots */
+    left: var(--edge);
+    right: auto;
+    bottom: calc(var(--edge) + 56px);   /* above the dots and the work's name */
   }
 }

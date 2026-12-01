@@ -73,10 +73,6 @@ iframe {
   margin: 0 0 0.8em;
 }
 
-#note a:hover {
-  opacity: 0.6;                /* no underline (see base.css); fades a little under the mouse */
-}
-
 /* ---------- Reference images ---------- */
 
 #big {

@@ -4,6 +4,13 @@
 
 /* the page is exactly one screen: nav at the top, the film fills the rest */
 .films-page {
+  /* The video keeps 16:9, as big as fits:
+     at most 1200px wide, not wider than the window, and not taller than the space left
+     (280px = nav, the line above the video, More info under it, room for the open text,
+     and the dots; plus the page padding at the top and bottom).
+     The room for the text means it can open without running into the dots.
+     The text under the video (More info) uses the same width. */
+  --film-w: min(1200px, calc(100vw - 2 * var(--edge)), calc((100vh - 280px - 2 * var(--edge)) * 16 / 9));
   height: 100vh;
   box-sizing: border-box;
   display: flex;
@@ -15,24 +22,46 @@
   flex: none;
 }
 
-/* the space under the nav; the film sits in its middle */
+/* the space under the nav; the film (and More info under it) sits in its middle */
 .films {
   flex: 1;
-  display: grid;
-  place-items: center;         /* center in both directions */
+  display: flex;
+  flex-direction: column;
+  align-items: center;         /* center from left to right */
+  justify-content: center;     /* and from top to bottom */
   min-height: 0;
-  padding-bottom: 48px;        /* leave room for the dots */
+  padding-bottom: 140px;       /* leave room for the open text (about 5 lines) and the dots */
 }
 
 .film {
   margin: 0;                   /* <figure> has a default margin */
 }
 
-/* The video keeps 16:9, as big as fits:
-   at most 1200px wide, not wider than the window, and not taller than the space left
-   (160px = nav, title and credit, and dots; plus the page padding at the top and bottom) */
+/* ---------- Above the video: what you see at a glance ----------
+   Two lines: the name on the first, then the type (left) and the year (right edge) on the second.
+   They take the same two lines for every film, so switching films only changes the words.
+   Everything that needs reading (my role, the people in it, About) is in More info under the video. */
+.film-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 4px;
+  width: var(--film-w);
+  margin-bottom: 4px;           /* close to the video, like a label sitting right on it */
+  font-size: 14px;
+  font-weight: 600;             /* bold, like the labels in More info */
+  line-height: 1.15;
+}
+
+.film-name {
+  grid-column: 1 / -1;          /* the whole first line */
+}
+
+.film-year {
+  justify-self: end;            /* flush with the video's right edge */
+}
+
 .film-video {
-  width: min(1200px, calc(100vw - 2 * var(--edge)), calc((100vh - 160px - 2 * var(--edge)) * 16 / 9));
+  width: var(--film-w);         /* see .films-page */
   aspect-ratio: 16 / 9;
   background: var(--black);    /* shows while the video loads */
 }
@@ -42,23 +71,6 @@
   width: 100%;
   height: 100%;
   border: 0;
-}
-
-.film figcaption {
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-.film-name {
-  display: block;
-  font-weight: 600;
-}
-
-/* what I did on the film, e.g. "Director · Editor" */
-.film-credit {
-  display: block;
-  margin-top: 2px;
-  color: var(--muted);
 }
 
 /* ---------- Dots: one per film ---------- */
@@ -72,12 +84,13 @@
   transform: translateX(-50%);   /* move left by half its own width, so it sits in the middle */
 }
 
+/* the same size as the dots on Works (15px, a 1.5px line), so both pages match */
 .dot {
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   padding: 0;
-  border: 1px solid var(--black);
+  border: 1.5px solid var(--black);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
@@ -102,7 +115,7 @@
   bottom: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
   color: var(--text);
   opacity: 0;
@@ -115,17 +128,77 @@
   opacity: 1;
 }
 
-/* ---------- "More on Vimeo", bottom right ---------- */
-
-.more {
+/* ---------- More on Vimeo: the bottom right corner of the screen ----------
+   A link that leaves the site. On this site, a page's link out sits in the bottom right corner
+   (see base.css); it is quieter than More info, so it stays out of the film's area. */
+.more-on-vimeo {
   position: fixed;
   right: var(--edge);
   bottom: var(--edge);
   margin: 0;
   font-size: 13px;
-  color: var(--muted);
+  line-height: 1.15;
 }
 
-.more a:hover {
-  opacity: 0.6;                /* no underline (see base.css); fades a little under the mouse */
+/* ---------- More info: under the video, opens in place ----------
+   The look (underline, the list, Close (×)) is shared with Works (css/info.css).
+   On Works the text comes up from the bottom, because the work fills the screen;
+   here there is room under the film, so it simply unfolds below. */
+
+/* The area keeps the height of one line (More info) even when the text is open:
+   the text hangs down from it, so the film above never moves. */
+.film-info-area {
+  position: relative;
+  width: var(--film-w);         /* the same width as the video, lined up with its left edge */
+  height: 15px;                 /* one line: 13px × 1.15 */
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+/* here More info sits in the page, not in the corner of the screen */
+.films-page .more-info {
+  position: static;
+}
+
+.info-open .more-info {
+  display: none;                /* Close (×) takes its place */
+}
+
+/* the text: hidden until More info is clicked; then Close (×) on its own line, the list under it */
+.film-info {
+  position: absolute;           /* hangs down from the top of the area, over the space below */
+  top: 0;
+  left: 0;
+  right: 0;
+  padding-bottom: var(--edge);  /* room under the text when the page scrolls */
+  display: none;
+  grid-template-columns: minmax(0, 1fr);   /* Close (×) on its own line, the list right under it */
+  row-gap: 8px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.info-open .film-info {
+  display: grid;
+}
+
+/* While the text is open, the page may get longer than the screen, and scroll like any page.
+   The dots stay and still work: choosing another film shows its text in the same place. */
+.films-page.info-open {
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+/* narrow screens: Close (×) on its own line; more room between dots for fingers, like on Works */
+@media (max-width: 1000px) {
+  /* above the dots, so they don't meet */
+  .more-on-vimeo {
+    bottom: calc(var(--edge) + 36px);
+  }
+
+  .film-dots {
+    gap: 24px;
+  }
 }
