@@ -37,7 +37,7 @@ const WORKS = [
     sketch: faces,
     type: 'Interactive, p5.js',
     year: 2026,
-    grownFrom: ['2026-11-15'],
+    grownFrom: ['2026-11-15', '2026-11-24'],
     about: true,
   },
   {
