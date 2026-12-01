@@ -138,9 +138,15 @@ async function fillInfo(work) {
   info.addRow('Type', work.type);
   info.addRow('Year', String(work.year));
 
-  const grown = info.addRow('Grown from', 'Sketches on ');   // e.g. "Sketches on 2026-11-15"
+  // One day:    "Sketches on 2026-11-15"
+  // More days:  "Sketches on 2026-11-19, continued on 2026-11-21 and 2026-11-22"
+  // so it reads as one process that goes on, and the first day is the place to start
+  const grown = info.addRow('Grown from', 'Sketches on ');
   work.grownFrom.forEach((date, i) => {
-    if (i > 0) grown.append(', ');
+    const last = work.grownFrom.length - 1;
+    if (i === 1) grown.append(', continued on ');
+    else if (i > 1 && i === last) grown.append(' and ');
+    else if (i > 1) grown.append(', ');
     const link = document.createElement('a');
     link.href = `sketches/#${date}`;          // opens the Sketches page on that day
     link.textContent = date;

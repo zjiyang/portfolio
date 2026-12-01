@@ -104,53 +104,8 @@ function showNote(date) {
     .then(html => {
       if (date !== currentDate) return;    // if you click fast, don't show the previous day's note
       note.innerHTML = html;
-      addMoreInfo();
     })
     .catch(() => {});
-}
-
-// =====================================================
-// addMoreInfo
-// Input: nothing (looks at the note that is showing)
-// Returns: nothing
-// What it does: if the note has a process list (how the sketch was made),
-//   hides it behind "More info", like on Works and Films.
-//   More info opens it in place, under the day's line; Close (×) folds it again.
-//   Notes without a process list stay as they are.
-// =====================================================
-function addMoreInfo() {
-  const list = note.querySelector('.process');
-  if (!list) return;
-
-  const more = document.createElement('button');
-  more.type = 'button';
-  more.className = 'more-info';
-  more.textContent = 'More info';
-
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'close-info';
-  close.setAttribute('aria-label', 'Close');
-  close.textContent = 'Close (×)';
-
-  // Close (×) and the list sit together in one box, hidden at first
-  const box = document.createElement('div');
-  box.className = 'note-info';
-  box.hidden = true;
-  list.replaceWith(box);
-  box.append(close, list);
-  box.before(more);
-
-  more.addEventListener('click', () => {
-    more.hidden = true;
-    box.hidden = false;
-    close.focus({ preventScroll: true });
-  });
-  close.addEventListener('click', () => {
-    box.hidden = true;
-    more.hidden = false;
-    more.focus({ preventScroll: true });
-  });
 }
 
 // Show this day's reference images under the calendar
@@ -183,3 +138,10 @@ if (dates.length > 0) {
   const btn = document.querySelector(`.day[data-date="${date}"]`);
   show(date, btn);
 }
+
+// A link to another day on this page (e.g. "Grew into 11/21" in a note) changes the address:
+// show that day
+window.addEventListener('hashchange', () => {
+  const date = location.hash.slice(1);
+  if (dates.includes(date)) show(date, document.querySelector(`.day[data-date="${date}"]`));
+});

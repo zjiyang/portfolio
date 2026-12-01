@@ -83,33 +83,23 @@ iframe {
   margin: 0 0 8px;
 }
 
-/* The process under a day's note (how the sketch was made):
-   hidden behind More info, like on Works and Films (js/calendar.js adds the buttons).
+/* The process under a day's note (how the sketch was made), shown in full:
+   on Sketches, how a sketch was made is part of what the page is about, so it is not hidden.
    It is the same list as More info and the About page (css/info.css),
    with a narrower label column, because the note sits in the side panel. */
-/* More info (and the open list) keep some room from the day's note above */
-#note .more-info {
-  position: static;             /* here More info sits in the note, not in a corner of the screen */
-  margin-top: 40px;
-}
-
-#note .note-info {
-  display: grid;
-  row-gap: 8px;
-  margin-top: 40px;
-}
-
-#note .note-info[hidden] {
-  display: none;
-}
-
 #note .process {
   grid-template-columns: 96px minmax(0, 1fr);
   row-gap: 8px;
+  margin-top: 40px;             /* some room from the day's title and note above */
 }
 
-#note .process dd {
-  text-wrap: pretty;
+/* paragraphs in the list: the same spacing and hyphens as More info (css/info.css) */
+#note .process dd p {
+  margin: 0 0 8px;
+}
+
+#note .process dd p:last-child {
+  margin-bottom: 0;
 }
 
 /* ---------- Reference images ---------- */
