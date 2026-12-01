@@ -23,8 +23,12 @@ iframe {
   min-width: 316px;
 }
 
+/* the month above the calendar: as big and bold as the labels in More info */
 #side h3 {
-  margin-top: 0;
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.15;
 }
 
 /* ---------- Calendar ---------- */
@@ -42,7 +46,7 @@ iframe {
   border: 1px solid #ccc;
   background: var(--white);
   color: #ccc;
-  font-size: 14px;
+  font-size: 13px;             /* the same size as the text in More info */
 }
 
 .day.has-sketch {
@@ -58,11 +62,17 @@ iframe {
 
 /* ---------- Note under the calendar (note.html) ---------- */
 
+/* The note uses the same type as More info: 13px, tight lines; the day's title is 14px bold */
 #note {
-  margin-top: 90px;
-  max-width: 316px;
+  margin-top: 32px;             /* close to the calendar */
+  max-width: 316px;             /* no wider than the calendar above (7 days × 40px + 6 gaps × 6px) */
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+#note b {
   font-size: 14px;
-  line-height: 1.8;
+  font-weight: 600;
 }
 
 #note:empty {
@@ -70,7 +80,36 @@ iframe {
 }
 
 #note p {
-  margin: 0 0 0.8em;
+  margin: 0 0 8px;
+}
+
+/* The process under a day's note (how the sketch was made):
+   hidden behind More info, like on Works and Films (js/calendar.js adds the buttons).
+   It is the same list as More info and the About page (css/info.css),
+   with a narrower label column, because the note sits in the side panel. */
+/* More info (and the open list) keep some room from the day's note above */
+#note .more-info {
+  position: static;             /* here More info sits in the note, not in a corner of the screen */
+  margin-top: 40px;
+}
+
+#note .note-info {
+  display: grid;
+  row-gap: 8px;
+  margin-top: 40px;
+}
+
+#note .note-info[hidden] {
+  display: none;
+}
+
+#note .process {
+  grid-template-columns: 96px minmax(0, 1fr);
+  row-gap: 8px;
+}
+
+#note .process dd {
+  text-wrap: pretty;
 }
 
 /* ---------- Reference images ---------- */
