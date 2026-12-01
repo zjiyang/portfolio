@@ -2,13 +2,8 @@
    Base styles shared by every page: remove the browser's default margin
    and set the font for the whole site. Every page links this file first. */
 
-/* Inter, from Google Fonts: 400 regular, 500 medium, 600 semibold, 700 bold.
-   Only the About text uses it (see about.css); the rest of the site uses the browser's sans-serif.
-   @import must be the first rule in the file. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-
 /* The site's colors. Change one line here and every page follows.
-   --black, --white: the site's black and white, a little softer than pure black and white.
+   --black, --white: the site's black and white (the black is a little softer than pure black).
              The works read them too (through js/lib/colors.js), so this is the only place to change them.
    --text:   the main text
    --muted:  quieter text: nav links, labels, credits
@@ -27,7 +22,11 @@
 body {
   margin: 0;
   padding: var(--edge);
-  font-family: sans-serif;            /* the browser's sans-serif (Helvetica on a Mac) */
+  /* The site's font: Helvetica Neue, medium weight (between regular and bold).
+     Every Mac has it; other computers fall back to the next font in the list. */
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;   /* Mac: letters look a little cleaner */
   color: var(--text);
   background: var(--white);
 }
@@ -39,8 +38,18 @@ input {
   font: inherit;
 }
 
-/* Links everywhere: the same color as the text around them, no underline */
+/* Links everywhere, the same way as the nav: grey, no underline, black under the mouse.
+   The site's rules:
+   - grey = a link inside other text: it takes you somewhere else
+   - a link that already looks like one (a web address, an email) stays black and fades
+     a little under the mouse (the Films / Code / Email lines on About)
+   - underline = a switch: it changes this page (More info)
+   - a page's link that leaves the site (like More on Vimeo) sits in the bottom right corner */
 a {
-  color: inherit;
+  color: var(--muted);
   text-decoration: none;
+}
+
+a:hover {
+  color: var(--text);
 }

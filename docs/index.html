@@ -6,6 +6,7 @@
   <title>Jiyang Zhang</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/info.css">
   <link rel="stylesheet" href="css/works.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
 </head>
@@ -18,24 +19,44 @@
   </nav>
 
   <main>
-    <!-- The stage: one work fills the whole screen, behind everything else -->
-    <div class="stage" id="stage"></div>
+    <!-- The scene: the work and everything that belongs to it.
+         When "More info" opens, the whole scene moves up to make room for the text (see works.css) -->
+    <div class="scene" id="scene">
+      <!-- The stage: one work fills the whole screen -->
+      <div class="stage" id="stage"></div>
 
-    <!-- One dot per work; js/works.js makes the buttons -->
-    <div class="work-dots" id="work-dots" role="group" aria-label="Choose a work"></div>
+      <!-- The name of the work on show, above the dots -->
+      <p class="work-name" id="work-name"></p>
 
-    <p class="caption" id="caption"></p>
+      <!-- One dot per work; js/works.js makes the buttons -->
+      <div class="work-dots" id="work-dots" role="group" aria-label="Choose a work"></div>
 
-    <!-- Record the work on screen to a video; js/works.js makes it work.
-         Two layers with the same content, one exactly on top of the other:
-         - record-text: the words, flipping black/white like the nav (can't be clicked)
-         - record-button: the red dot (only while recording), and the real button you click -->
-    <div class="record record-text" aria-hidden="true">
-      <span class="rec-dot"></span><span class="rec-label">Record video</span>
+      <!-- Record the work on screen to a video; js/works.js makes it work.
+           Two layers with the same content, one exactly on top of the other:
+           - record-text: the words, flipping black/white like the nav (can't be clicked)
+           - record-button: the red dot (only while recording), and the real button you click -->
+      <div class="record record-text" aria-hidden="true">
+        <span class="rec-dot"></span><span class="rec-label">Record video</span>
+      </div>
+      <button class="record record-button" id="record" type="button" aria-label="Record a video of this work">
+        <span class="rec-dot"></span><span class="rec-label">Record video</span>
+      </button>
+
+      <!-- Opens the text about the work. It belongs to the scene: it moves up with it and fades away -->
+      <button class="more-info" id="more-info" type="button"
+              aria-expanded="false" aria-controls="info-panel">More info</button>
+
+      <!-- An invisible layer over the whole scene, only there while More info is open:
+           it catches every click, so the work can't be touched, and one click closes the text -->
+      <div class="info-shield" id="info-shield" aria-hidden="true"></div>
     </div>
-    <button class="record record-button" id="record" type="button" aria-label="Record a video of this work">
-      <span class="rec-dot"></span><span class="rec-label">Record video</span>
-    </button>
+
+    <!-- The text about the work: comes up from the bottom; js/works.js fills it -->
+    <section class="info-panel" id="info-panel" aria-label="About this work" inert>
+      <!-- Closes the text. It belongs to the text: it comes up and goes down with it -->
+      <button class="close-info" id="close-info" type="button" aria-label="Close">Close (×)</button>
+      <dl class="info-list" id="info-list"></dl>
+    </section>
   </main>
 
   <script type="module" src="js/works.js"></script>

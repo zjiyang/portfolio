@@ -1,6 +1,7 @@
 // works.js
 // The Works page is a stage: one work fills the whole screen at a time.
-// The dots at the bottom switch between works.
+// The dots at the bottom switch between works; the name of the work sits above them.
+// "More info" (bottom left) opens the text about the work: a list of facts and a short text.
 //
 // Every work lives in works/<name>/sketch.js and exports one function: function (p) { ... }
 // That is the only thing this file needs to know about a work.
@@ -9,38 +10,48 @@ import ticker from '../works/ticker/sketch.js';
 import faces from '../works/faces/sketch.js';
 import comingSoon from '../works/coming-soon/sketch.js';
 import { createRecorder } from './lib/recorder.js';
+import { createInfoPanel } from './lib/info-panel.js';
 
 
 // ---------- The list of works, in order: one dot each ----------
 // To add a work: make works/<name>/sketch.js, import it above,
 // and add it to this list. Keep "Coming soon" last.
-// grownFrom: the days of the sketches the work grew from; each one links to that day.
 // slug: a short name for the address, so a work can be shared on its own (e.g. …/#faces).
+// type, year: shown in More info.
+// grownFrom: the days of the sketches the work grew from; each one links to that day.
+// about: true when the work has a text in works/<slug>/about.html.
+//   Only works with a text show "More info".
 const WORKS = [
   {
     title: 'Ticker',
     slug: 'ticker',        // the address of this work: …/portfolio/#ticker
     sketch: ticker,
+    type: 'Interactive, p5.js',
+    year: 2026,
     grownFrom: ['2026-11-19', '2026-11-21', '2026-11-22'],
+    about: true,
   },
   {
     title: 'Faces',
     slug: 'faces',
     sketch: faces,
+    type: 'Interactive, p5.js',
+    year: 2026,
     grownFrom: ['2026-11-15'],
+    about: true,
   },
   {
     title: 'Coming soon',
     slug: 'coming-soon',
     sketch: comingSoon,
-    placeholder: true,     // not a real work: its dot shows no name on hover
+    placeholder: true,     // not a real work: no name above the dots
   },
 ];
 
 
 const stage = document.getElementById('stage');
 const dots = document.getElementById('work-dots');
-const caption = document.getElementById('caption');
+const workName = document.getElementById('work-name');
 
 let piece = null;   // the p5 instance that is running now
 let current = 0;    // which work is showing (its number in WORKS)
@@ -53,7 +64,7 @@ let current = 0;    // which work is showing (its number in WORKS)
 // What it does:
 //   1. stops and removes the work that is running (its canvas and input box go too)
 //   2. starts work i on the stage
-//   3. marks its dot and updates the caption
+//   3. marks its dot, writes its name above the dots, and fills More info
 // =====================================================
 function show(i) {
   recorder.stop();    // switching works ends a recording (the video downloads)
@@ -78,38 +89,73 @@ function show(i) {
     }
   });
 
-  updateCaption(work);
+  showName(work);
+  fillInfo(work);
 }
 
 
 // =====================================================
-// updateCaption
+// showName
 // Input: work = one item of WORKS
 // Returns: nothing
-// What it does: writes "Title · grown from Sketches …" in the corner,
-//   where each date links to that day on the Sketches page.
-//   Hides the caption when the work has no grownFrom
+// What it does: writes the work's name above the dots (nothing for Coming soon)
 // =====================================================
-function updateCaption(work) {
-  caption.textContent = '';
-  if (!work.grownFrom) {
-    caption.hidden = true;
-    return;
-  }
-  caption.hidden = false;
+function showName(work) {
+  workName.textContent = work.placeholder ? '' : work.title;
+}
 
-  const title = document.createElement('b');
-  title.textContent = work.title;
 
-  caption.append(title, ' · grown from sketches ');
+// ---------- More info ----------
+// The text that comes up from the bottom; shared with the Films page (js/lib/info-panel.js).
+// On Works, the whole scene moves up with it (see .info-open .scene in works.css).
 
+const info = createInfoPanel({
+  moreButton: document.getElementById('more-info'),
+  closeButton: document.getElementById('close-info'),
+  panel: document.getElementById('info-panel'),
+  list: document.getElementById('info-list'),
+  shield: document.getElementById('info-shield'),
+  inertWhenOpen: [dots, stage],    // the dots, the work and Ticker's input box rest while it is open
+});
+
+const aboutCache = {};    // the texts already loaded, by slug, so each one is loaded only once
+
+// =====================================================
+// fillInfo
+// Input: work = one item of WORKS
+// Returns: nothing
+// What it does:
+//   - a work without a text: hides More info (and closes it if it was open)
+//   - a work with a text: writes Name / Type / Year / Grown from / About,
+//     where About is loaded from works/<slug>/about.html
+// =====================================================
+async function fillInfo(work) {
+  info.setAvailable(Boolean(work.about));
+  if (!work.about) return;
+
+  info.clear();
+  info.addRow('Name', work.title);
+  info.addRow('Type', work.type);
+  info.addRow('Year', String(work.year));
+
+  const grown = info.addRow('Grown from', 'Sketches on ');   // e.g. "Sketches on 2026-11-15"
   work.grownFrom.forEach((date, i) => {
-    if (i > 0) caption.append(', ');
+    if (i > 0) grown.append(', ');
     const link = document.createElement('a');
     link.href = `sketches/#${date}`;          // opens the Sketches page on that day
-    link.textContent = date.slice(5);           // "2026-11-19" → "11-19"
-    caption.append(link);
+    link.textContent = date;
+    grown.append(link);
   });
+
+  const about = info.addRow('About');
+  if (!aboutCache[work.slug]) {
+    const url = new URL(`../works/${work.slug}/about.html`, import.meta.url);
+    aboutCache[work.slug] = await fetch(url).then((response) => response.text());
+  }
+  if (WORKS[current] !== work) return;        // another work was chosen while this one loaded
+  about.innerHTML = aboutCache[work.slug];
+
+  info.place();                                // the text changed size: measure it again
 }
 
 
@@ -189,10 +235,13 @@ WORKS.forEach((work, i) => {
   const button = document.createElement('button');
   button.className = 'dot';
   button.setAttribute('aria-label', work.title);
-  if (!work.placeholder) {
-    button.dataset.label = work.title;     // the name shown above the dot on hover (see works.css)
-  }
   button.addEventListener('click', () => show(i));
+
+  // with the mouse on a dot, the name above the dots shows that dot's work for a moment
+  button.addEventListener('mouseenter', () => showName(work));
+  button.addEventListener('mouseleave', () => showName(WORKS[current]));
+  button.addEventListener('focus', () => showName(work));
+  button.addEventListener('blur', () => showName(WORKS[current]));
   dots.appendChild(button);
 });
 

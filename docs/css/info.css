@@ -1,0 +1,182 @@
+/* info.css
+   The "info" look, shared by More info on the Works page and the About page:
+   a list with a label on the left and the value on the right, every line lined up,
+   and lines close together, so the text reads as solid blocks.
+   Labels: 14px bold, the same as the page you are on in the nav. Values: 13px.
+   (The font and its medium weight come from body in base.css.)
+   Used as <dl class="info-list"> with <dt> (label) and <dd> (value). */
+
+.info-list {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);   /* left: the labels; right: the values */
+  align-items: baseline;       /* a 14px label and a 13px value sit on the same line */
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+.info-list dt,
+.info-list dd {
+  margin: 0;
+}
+
+/* the labels: as big and bold as the current page in the nav */
+.info-list dt {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.info-list dd p {
+  margin: 0 0 1em;
+  text-wrap: pretty;           /* avoid a single short word alone on the last line */
+  -webkit-hyphens: auto;       /* Safari */
+  hyphens: auto;               /* break long words with a hyphen, so the right edge is less ragged
+                                  (works because the page says lang="en") */
+}
+
+.info-list dd p:last-child {
+  margin-bottom: 0;
+}
+
+/* narrow screens: a narrower label column, so the values have more room */
+@media (max-width: 1000px) {
+  .info-list {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+}
+
+
+/* =====================================================
+   More info: the text that comes up from the bottom (Works and Films)
+   The page adds the class "info-open" to <body> while it is open (js/lib/info-panel.js).
+   ===================================================== */
+
+/* How fast things move: 0.5 s, fast at first, then slow */
+:root {
+  --move: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* the text of More info: one size, tight lines, like the list inside it */
+.more-info,
+.info-panel {
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+/* ---------- More info (bottom left) and Close (×) (in the text) ----------
+   - More info: links have no underline, but this switch does: it shows it can be clicked.
+     It fades away while the text is open.
+   - Close (×) comes up and goes down with the text.
+     The (×) already shows it is a button, so it needs no underline. */
+
+.more-info,
+.close-info {
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.more-info:hover,
+.close-info:hover {
+  opacity: 0.6;                /* fades a little under the mouse */
+}
+
+.more-info {
+  position: fixed;
+  left: var(--edge);
+  bottom: var(--edge);
+  z-index: 1;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: opacity 0.5s;
+}
+
+.info-open .more-info {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Close (×) sits on the first line of the text, in the same type as the text */
+.close-info {
+  position: relative;
+  align-self: baseline;        /* on the same line as the first label (Name) */
+  justify-self: start;
+  font: inherit;
+  color: var(--text);
+}
+
+/* a little invisible room around it, so it is easy to tap with a finger */
+.close-info::after {
+  content: '';
+  position: absolute;
+  inset: -12px -8px;
+}
+
+/* ---------- The text ----------
+   Hidden below the screen; comes up when More info is open.
+   Its height is just what the text needs. If the window is too short, it scrolls inside. */
+
+.info-panel {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  /* never higher than just under the nav (about 32px) and what sits above the text (about 56px);
+     on a phone the text is longer than that, so it scrolls inside */
+  max-height: calc(100vh - 2 * var(--edge) - 32px - 56px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);   /* left: room for Close (×); right: the list */
+  align-items: baseline;       /* Close (×) and the first label (Name) sit on one line */
+  /* right: a little room (80px more than the edge), but less than the text's left side (141px) */
+  padding: var(--edge) calc(var(--edge) + 80px) var(--edge) var(--edge);
+  color: var(--text);
+  background: var(--white);
+  transform: translateY(100%);   /* all the way below the screen */
+  transition: var(--move);
+}
+
+.info-open .info-panel {
+  transform: translateY(0);
+}
+
+/* On very big screens the text would run very long: stop each line here */
+.info-panel .info-list dd {
+  max-width: 185ch;
+}
+
+/* ---------- The invisible layer ----------
+   While the text is open, it covers what is under it: nothing there can be clicked or dragged,
+   and a click on it closes the text. The nav stays above it and still works. */
+.info-shield {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  cursor: pointer;             /* the hand: "click here to go back" */
+}
+
+.info-open .info-shield {
+  display: block;
+}
+
+/* narrow screens: Close (×) gets its own line at the top; no extra room on the right */
+@media (max-width: 1000px) {
+  .info-panel {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 8px;
+    padding: var(--edge);
+  }
+}
+
+/* people who turned off motion on their computer: the text opens and closes at once */
+@media (prefers-reduced-motion: reduce) {
+  .more-info,
+  .info-panel {
+    transition: none;
+  }
+}
