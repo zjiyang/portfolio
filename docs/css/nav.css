@@ -10,13 +10,16 @@
   /*text-transform: uppercase; /* show nav text in capitals */
 }
 
+/* all nav links are black; the page you are on is also bold */
 .site-nav a {
-  color: var(--muted);
+  color: var(--text);
   text-decoration: none;
+  transition: opacity 0.2s;
 }
 
+/* black can't turn blacker, so it fades a little under the mouse */
 .site-nav a:hover {
-  color: var(--text);
+  opacity: 0.6;
 }
 
 /* the link of the page you are on (aria-current="page") */

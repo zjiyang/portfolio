@@ -38,9 +38,10 @@ input {
   font: inherit;
 }
 
-/* Links everywhere, the same way as the nav: grey, no underline, black under the mouse.
+/* Links everywhere: grey, no underline, black under the mouse.
    The site's rules:
    - grey = a link inside other text: it takes you somewhere else
+   - the nav is black, and the page you are on is bold (css/nav.css)
    - a link that already looks like one (a web address, an email) stays black and fades
      a little under the mouse (the Films / Code / Email lines on About)
    - underline = a switch: it changes this page (More info)

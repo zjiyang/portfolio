@@ -56,12 +56,8 @@
   mix-blend-mode: difference;
 }
 
+/* white, flipped by difference: shows black on white, like the nav on other pages */
 .works-page .site-nav a {
-  color: #888;                 /* flipped by difference: shows as #777 (--muted) on white */
-}
-
-.works-page .site-nav a:hover,
-.works-page .site-nav a[aria-current] {
   color: white;
 }
 
