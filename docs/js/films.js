@@ -39,7 +39,7 @@ const FILMS = [
     id: '149626800',
     type: 'Documentary',
     year: '2015',
-    featuring: "Pin jin",
+    featuring: "Jin Pin",
     about: TO_COME,
   },
   {
