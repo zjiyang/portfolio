@@ -6,10 +6,10 @@
 .films-page {
   /* The video keeps 16:9, as big as fits:
      at most 1200px wide, not wider than the window, and not taller than the space left
-     (290px = nav, the line above the video, the text under it, and the dots;
+     (320px = nav, the line above the video, room for the text under it, and the dots;
      plus the page padding at the top and bottom).
      The text under the video starts at the same left edge. */
-  --film-w: min(1200px, calc(100vw - 2 * var(--edge)), calc((100vh - 290px - 2 * var(--edge)) * 16 / 9));
+  --film-w: min(1200px, calc(100vw - 2 * var(--edge)), calc((100vh - 320px - 2 * var(--edge)) * 16 / 9));
   min-height: 100vh;           /* at least one screen; if a long text needs more, the page scrolls */
   box-sizing: border-box;
   display: flex;
@@ -20,7 +20,9 @@
   flex: none;
 }
 
-/* the space under the nav; the film (and its text) sits in its middle */
+/* the space under the nav; the film sits in its middle.
+   Only the line above the video and the video are centered: the text hangs below,
+   so a longer or shorter About never moves the video. */
 .films {
   flex: 1;
   display: flex;
@@ -28,7 +30,7 @@
   align-items: center;         /* center from left to right */
   justify-content: center;     /* and from top to bottom */
   min-height: 0;
-  padding-bottom: 80px;        /* leave room for the dots and More on Vimeo, so the text never sits under them */
+  padding-bottom: 190px;       /* room for the hanging text (about 6 lines) and the dots below it */
 }
 
 .film {
@@ -140,10 +142,20 @@
 
 /* ---------- Under the video: Role, Featuring and About, always shown ----------
    As wide as the video, lined up with its edges.
-   The list look is shared with Works and About (css/info.css). */
+   The list look is shared with Works and About (css/info.css).
+   The area takes no height: the list hangs down from it, over the room kept below
+   (.films padding-bottom). So the video stays in the same place for every film. */
 .film-info {
+  position: relative;
   width: var(--film-w);
-  margin-top: 12px;
+  height: 0;
+}
+
+.film-info .info-list {
+  position: absolute;
+  top: 12px;                    /* a little space under the video */
+  left: 0;
+  right: 0;
 }
 
 /* narrow screens: more room between dots for fingers, like on Works */
@@ -155,5 +167,21 @@
 
   .film-dots {
     gap: 24px;
+  }
+
+  /* Phones: the video is small and the text runs to many lines,
+     so the text sits under the video in the normal way and the page can scroll.
+     (Hanging it could cover the dots.) */
+  .films {
+    padding-bottom: 120px;      /* room for the dots and More on Vimeo at the end of the page */
+  }
+
+  .film-info {
+    height: auto;
+  }
+
+  .film-info .info-list {
+    position: static;
+    margin-top: 12px;
   }
 }
