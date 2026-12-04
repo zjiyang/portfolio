@@ -22,7 +22,7 @@
     <figure class="film">
       <!-- One line above the video, what you see at a glance (js/films.js fills it in):
            the name on the left, the type in the middle, the year on the right.
-           Everything else (my role, the people in it, About) is in More info under the video. -->
+           Everything else (my role, the people in it, About) is written under the video. -->
       <figcaption class="film-line">
         <span class="film-name" id="film-name"></span>
         <span class="film-type" id="film-type"></span>
@@ -35,17 +35,12 @@
       </div>
     </figure>
 
-    <!-- More info, right under the title and my role, lined up with the video's left edge.
-         It opens in place: the text unfolds below, and the page gets longer if it needs to.
-         The look is shared with the Works page (css/info.css, js/lib/info-panel.js). -->
-    <div class="film-info-area">
-      <button class="more-info" id="more-info" type="button"
-              aria-expanded="false" aria-controls="info-panel">More info</button>
-      <section class="film-info" id="info-panel" aria-label="About this film" inert>
-        <button class="close-info" id="close-info" type="button" aria-label="Close">Close (×)</button>
-        <dl class="info-list" id="info-list"></dl>
-      </section>
-    </div>
+    <!-- About this film, always shown under the video, lined up with its left edge.
+         js/films.js fills it in: Role, Featuring (only if there are people) and About.
+         The look of the list is shared with Works and About (css/info.css). -->
+    <section class="film-info" aria-label="About this film">
+      <dl class="info-list" id="info-list"></dl>
+    </section>
   </main>
 
   <!-- A quiet link in the bottom right corner of the screen: less important than More info -->
