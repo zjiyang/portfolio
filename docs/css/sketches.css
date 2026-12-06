@@ -144,13 +144,13 @@ iframe {
    It is the same list as More info and the About page (css/info.css): same columns, same spacing. */
 #note .process {
   row-gap: 9px;                 /* items sit as far apart as the paragraphs in Process (9px): one even block of text */
-  margin-top: 42px;             /* some room from the day's title and note above */
+  margin-top: var(--edge);      /* the day's title and note above → the process: 27px, like every gap between two blocks */
 }
 
 /* ---------- Reference images: right under the note ---------- */
 
 #big {
-  margin-top: 24px;
+  margin-top: var(--edge);       /* note → reference images: 27px, like every gap between parts of the page */
   max-width: calc(4 * var(--label));
 }
 
@@ -210,7 +210,7 @@ iframe {
   #sketches {
     display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: var(--edge);              /* 27px: sketch → index → note, like the columns on wider screens */
   }
 
   iframe {

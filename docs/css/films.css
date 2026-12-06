@@ -162,7 +162,7 @@
 @media (max-width: 1000px) {
   /* above the dots, so they don't meet */
   .more-on-vimeo {
-    bottom: calc(var(--edge) + 42px);
+    bottom: calc(var(--edge) + 27px);   /* 27px above the bottom edge: clear of the dots */
   }
 
   .film-dots {

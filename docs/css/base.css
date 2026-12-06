@@ -11,7 +11,7 @@
    --edge:   the space between the window's edges and everything on the page.
              The page padding, and everything that floats near an edge, uses it.
 
-   Spacing: every distance on the site is a multiple of 3px (3, 9, 15, 27, 42 ...),
+   Spacing: every distance on the site is a multiple of 3px (3, 9, 15, 27 ...),
    so the distances relate to each other. The page edge, nav → content and the columns on Sketches
    are all 27, and very small details use 3.
    Things on the same level sit the same distance apart; things that belong together sit closer.
