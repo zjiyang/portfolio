@@ -1,71 +1,127 @@
 /* sketches.css
-   Styles only for the Sketches page (the calendar):
-   the sketch on the left; the calendar, note and reference images on the right. */
+   Styles only for the Sketches page. Three columns:
+   the sketch on the left; the note and reference images in the middle;
+   the index (years, months, days) on the right.
+   Narrower windows: two columns (the index lies down above the note), then one column on phones. */
 
-/* ---------- Layout: sketch on the left, side panel on the right ---------- */
+/* ---------- Layout: sketch, side, index ---------- */
 
 #sketches {
   display: flex;
-  gap: 40px;
+  gap: var(--edge);              /* 27px: the same as the page edge and nav → content */
 }
 
+/* The sketch takes what the other two columns leave, up to 800px:
+   480px note + about 108px index + 2 × 27px gaps + 2 × 27px page edges = 696px.
+   Below 1256px wide the page changes to two columns, below 900px to one (see the end of this file).
+   The sketch also always fits in the window's height, with the same space below it as above the nav
+   (one page edge, 27px): window height − top edge − nav line (17px) − nav gap (27px) − bottom edge. */
 iframe {
-  width: min(800px, 60vw);
+  width: min(800px, calc(100vw - 696px), calc(100vh - 3 * var(--edge) - 17px));
   aspect-ratio: 1;
   border: none;
   align-self: flex-start;
 }
 
+/* the note column: the label column + text 3 times as wide (120 + 360 = 480px, see --label in base.css).
+   It never gets narrower.
+   With three columns, calendar.js pushes it down so the note starts on its day's line. */
 #side {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-width: 316px;
+  flex: 0 0 calc(4 * var(--label));
+  align-self: flex-start;
 }
 
-/* the month above the calendar: as big and bold as the labels in More info */
-#side h3 {
-  margin: 0 0 12px;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.15;
+/* after the page has opened, the note slides to its new line */
+#side.slide {
+  transition: margin-top 0.3s ease;
 }
 
-/* ---------- Calendar ---------- */
+/* ---------- Index: 2026 | NOV DEC | 01 ... 30 ----------
+   Sits at the right edge of the page.
+   All three columns use the same language:
+   black = can be clicked (it fades a little under the mouse);
+   light grey = a day without a sketch;
+   white on black = the year, month and day on screen. */
 
+#index {
+  display: flex;
+  gap: 3px;                      /* the smallest step: the index is a tight block of small words */
+  
+  align-self: flex-start;
+}
+
+.picker,
 #calendar {
-  display: grid;
-  grid-template-columns: repeat(7, 40px);
-  gap: 6px;
-  align-content: start;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;                      /* the same as between the columns */
 }
+
+.picker button,
+.day {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.15;
+  transition: opacity 0.2s;
+}
+
+.picker button {
+  cursor: pointer;
+}
+
+.picker button:hover {
+  opacity: 0.6;
+}
+
+/* the year and the month: a little room on both sides, so the black box fits around the word.
+   3px room + 3px gap + 3px room: from one word to the next is 9px. */
+.picker button {
+  padding: 1px 3px;
+}
+
+/* the year and the month on screen: white on black, like the day on screen */
+.picker button[aria-current],
+.picker button[aria-current]:hover {
+  background: var(--black);
+  color: var(--white);
+  opacity: 1;
+}
+
+/* ---------- Days ---------- */
 
 .day {
-  width: 40px;
-  height: 40px;
-  border: 1px solid #ccc;
-  background: var(--white);
+  width: 24px;
+  padding: 1px 0;
   color: #ccc;
-  font-size: 13px;             /* the same size as the text in More info */
+  text-align: center;
 }
 
 .day.has-sketch {
-  border-color: var(--black);
   color: var(--black);
   cursor: pointer;
 }
 
-.day.active {
-  background: var(--black);
-  color: var(--white);
+.day.has-sketch:hover {
+  opacity: 0.6;
 }
 
-/* ---------- Note under the calendar (note.html) ---------- */
+.day.active,
+.day.active:hover {
+  background: var(--black);
+  color: var(--white);
+  opacity: 1;
+}
+
+/* ---------- Note (note.html), at the top of the side column ---------- */
 
 /* The note uses the same type as More info: 13px, tight lines; the day's title is 14px bold */
 #note {
-  margin-top: 32px;             /* close to the calendar */
-  max-width: 316px;             /* no wider than the calendar above (7 days × 40px + 6 gaps × 6px) */
+  max-width: calc(4 * var(--label));
   font-size: 13px;
   line-height: 1.15;
 }
@@ -80,49 +136,79 @@ iframe {
 }
 
 #note p {
-  margin: 0 0 8px;
+  margin: 0 0 9px;
 }
 
 /* The process under a day's note (how the sketch was made), shown in full:
    on Sketches, how a sketch was made is part of what the page is about, so it is not hidden.
-   It is the same list as More info and the About page (css/info.css),
-   with a narrower label column, because the note sits in the side panel. */
+   It is the same list as More info and the About page (css/info.css): same columns, same spacing. */
 #note .process {
-  grid-template-columns: 96px minmax(0, 1fr);
-  row-gap: 8px;
-  margin-top: 40px;             /* some room from the day's title and note above */
+  row-gap: 9px;                 /* items sit as far apart as the paragraphs in Process (9px): one even block of text */
+  margin-top: 42px;             /* some room from the day's title and note above */
 }
 
-/* paragraphs in the list: the same spacing and hyphens as More info (css/info.css) */
-#note .process dd p {
-  margin: 0 0 8px;
-}
-
-#note .process dd p:last-child {
-  margin-bottom: 0;
-}
-
-/* ---------- Reference images ---------- */
+/* ---------- Reference images: right under the note ---------- */
 
 #big {
-  flex: 1;
-  min-height: 0;
   margin-top: 24px;
-  max-width: 316px;
+  max-width: calc(4 * var(--label));
 }
 
 #big img {
   width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: left bottom;
+  height: auto;
   display: block;
 }
 
-/* ---------- Narrow screens (phones): one column ----------
-   The sketch on top, then the calendar, the note and the reference images under it */
-@media (max-width: 700px) {
+/* ---------- Medium windows (tablets, small laptop windows): two columns ----------
+   The sketch on the left. On the right: the index on top, lying down
+   (the years, the months and the days each become a row), then the note. */
+@media (max-width: 1255px) {
   #sketches {
+    display: grid;
+    grid-template-columns: max-content calc(4 * var(--label));
+    justify-content: start;        /* any extra width stays on the right, the gap stays 27px */
+    grid-template-areas:
+      "sketch index"
+      "sketch side";
+    grid-template-rows: auto 1fr;
+    gap: var(--edge);              /* sketch → index and index → note: 27px, like everywhere else */
+  }
+
+  iframe {
+    grid-area: sketch;
+    width: min(800px, calc(100vw - 561px), calc(100vh - 3 * var(--edge) - 17px));   /* 480px note + 27px gap + 2 × 27px edges; fits the window's height */
+  }
+
+  #index {
+    grid-area: index;
+    flex-direction: column;
+    gap: 3px;                    /* the year, the months and the days: the same 3px as every other row */
+    margin-left: 0;
+  }
+
+  .picker,
+  #calendar {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .picker,
+  #calendar {
+    gap: 3px;                    /* rows and words: the same 3px as in the three-column index */
+  }
+
+  #side {
+    grid-area: side;
+  }
+}
+
+/* ---------- Narrow screens (phones, narrow windows): one column ----------
+   The sketch on top, then the index (still lying down), then the note and the reference images.
+   Below 900px two columns would leave the sketch too small, next to a 480px note. */
+@media (max-width: 899px) {
+  #sketches {
+    display: flex;
     flex-direction: column;
     gap: 24px;
   }
@@ -131,19 +217,18 @@ iframe {
     width: 100%;
   }
 
+  #index {
+    order: 1;                   /* right under the sketch */
+  }
+
   #side {
-    min-width: 0;
-  }
-
-  #note {
-    margin-top: 24px;
-  }
-
-  #big {
+    order: 2;
     flex: none;
   }
 
-  #big img {
-    height: auto;
+  /* one column: the note and the reference images are as wide as the sketch */
+  #note,
+  #big {
+    max-width: none;
   }
 }

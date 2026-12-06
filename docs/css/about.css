@@ -9,7 +9,7 @@
    (--about-x is measured by js/about.js). */
 .about {
   padding-left: var(--about-x, 0px);
-  padding-right: 80px;
+  padding-right: 81px;
 }
 
 /* About has longer text than a work, so its paragraphs get a little more space between lines.
@@ -18,19 +18,12 @@
   line-height: 1.3;
 }
 
-/* the text hangs under "About" like a narrow column: short lines */
+/* the text hangs under "About" like a narrow column: short lines
+   (the 120px label column comes from info.css).
+   A long-text list: its items have paragraphs (9px apart), so items sit 15px apart. */
 .about .info-list {
-  grid-template-columns: 120px minmax(0, 70ch);
-}
-
-/* every part gets space before the next label,
-   except Films, Code and Email, which stay close together like one list */
-.about .info-list dd {
-  margin-bottom: 1.3em;
-}
-
-.about .info-list dd.contact {
-  margin-bottom: 0;
+  grid-template-columns: var(--label) minmax(0, calc(6 * var(--label)));   /* text: 6 × the label column (720px) */
+  row-gap: 15px;
 }
 
 /* These links already look like links (an address, an email), so they don't need the grey:
@@ -43,10 +36,6 @@
   opacity: 0.6;
 }
 
-/* Selected text uses the site's accent color. */
-.about ::selection {
-  background-color: var(--accent);
-}
 
 /* ---------- Narrow screens ---------- */
 
@@ -57,6 +46,6 @@
   }
 
   .about .info-list {
-    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-columns: var(--label) minmax(0, 1fr);  /* the text uses the whole width */
   }
 }

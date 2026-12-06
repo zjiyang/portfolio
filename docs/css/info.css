@@ -2,13 +2,21 @@
    The "info" look, shared by More info on the Works page and the About page:
    a list with a label on the left and the value on the right, every line lined up,
    and lines close together, so the text reads as solid blocks.
+   The same everywhere on the site (Works, Films, Sketches, About):
+   a 120px label column (room for the longest label, "Started from", with space to breathe),
+   Short lists (Works, Films: about one line per item): items follow each other line after line,
+   the same rhythm as the 3px above and below a film's video (films.css), which looks like one more line.
+   9px between paragraphs inside an item.
+   Long-text lists (About, the notes on Sketches: items with several paragraphs) set 15px between items
+   in their own files: an item must sit further from the next item than its paragraphs sit from each other.
    Labels: 14px bold, the same as the page you are on in the nav. Values: 13px.
    (The font and its medium weight come from body in base.css.)
    Used as <dl class="info-list"> with <dt> (label) and <dd> (value). */
 
 .info-list {
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);   /* left: the labels; right: the values */
+  grid-template-columns: var(--label) minmax(0, 1fr);   /* left: the labels (120px, base.css); right: the values */
+  row-gap: 0;                  /* short lists: line after line */
   align-items: baseline;       /* a 14px label and a 13px value sit on the same line */
   margin: 0;
   font-size: 13px;
@@ -27,7 +35,7 @@
 }
 
 .info-list dd p {
-  margin: 0 0 1em;
+  margin: 0 0 9px;
   text-wrap: pretty;           /* avoid a single short word alone on the last line */
   -webkit-hyphens: auto;       /* Safari */
   hyphens: auto;               /* break long words with a hyphen, so the right edge is less ragged
@@ -36,13 +44,6 @@
 
 .info-list dd p:last-child {
   margin-bottom: 0;
-}
-
-/* narrow screens: a narrower label column, so the values have more room */
-@media (max-width: 1000px) {
-  .info-list {
-    grid-template-columns: 96px minmax(0, 1fr);
-  }
 }
 
 
@@ -127,13 +128,13 @@
   box-sizing: border-box;
   /* never higher than just under the nav (about 32px) and what sits above the text (about 56px);
      on a phone the text is longer than that, so it scrolls inside */
-  max-height: calc(100vh - 2 * var(--edge) - 32px - 56px);
+  max-height: calc(100vh - 2 * var(--edge) - 33px - 57px);
   overflow-y: auto;
   display: grid;
   grid-template-columns: 120px minmax(0, 1fr);   /* left: room for Close (×); right: the list */
   align-items: baseline;       /* Close (×) and the first label (Name) sit on one line */
   /* right: a little room (80px more than the edge), but less than the text's left side (141px) */
-  padding: var(--edge) calc(var(--edge) + 80px) var(--edge) var(--edge);
+  padding: var(--edge) calc(var(--edge) + 81px) var(--edge) var(--edge);
   color: var(--text);
   background: var(--white);
   transform: translateY(100%);   /* all the way below the screen */
@@ -168,7 +169,7 @@
 @media (max-width: 1000px) {
   .info-panel {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 8px;
+    row-gap: 9px;
     padding: var(--edge);
   }
 }
