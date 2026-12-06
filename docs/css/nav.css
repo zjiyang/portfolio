@@ -7,6 +7,7 @@
   gap: 24px;
   margin-bottom: var(--edge);   /* nav → content: the same 27px as the screen's top edge → nav */
   font-size: 14px;
+  letter-spacing: 0.03em;       /* a little more room between the letters (about 0.4px at 14px) */
   /*text-transform: uppercase; /* show nav text in capitals */
 }
 
