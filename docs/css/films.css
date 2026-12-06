@@ -162,7 +162,7 @@
 @media (max-width: 1000px) {
   /* above the dots, so they don't meet */
   .more-on-vimeo {
-    bottom: calc(var(--edge) + 27px);   /* 27px above the bottom edge: clear of the dots */
+    bottom: calc(var(--edge) + 42px);   /* only on narrow screens: above the dots AND above a dot's name (about 39px up), so they never meet */
   }
 
   .film-dots {
@@ -173,6 +173,7 @@
      so the text sits under the video in the normal way and the page can scroll.
      (Hanging it could cover the dots.) */
   .films {
+    justify-content: flex-start;  /* not centered: the video stays under the nav, a longer text never pushes it up */
     padding-bottom: 120px;      /* room for the dots and More on Vimeo at the end of the page */
   }
 

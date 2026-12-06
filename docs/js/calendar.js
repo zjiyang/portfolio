@@ -126,6 +126,7 @@ function drawMonth(i) {
 function show(date) {
   activeDate = date;
   history.replaceState(null, '', `#${date}`);   // the address ends with #2026-11-19, so a day can be linked to
+  if (observer) observer.disconnect();         // stop measuring the old page: while it unloads it measures 0 and the frame would collapse
   viewer.src = `${date}/index.html`;
   const i = monthOf(date);
   if (i !== shown) {
@@ -169,8 +170,9 @@ viewer.addEventListener('load', () => {
   const style = doc.createElement('style');
   style.textContent = 'canvas { display: block; }';
   doc.head.appendChild(style);
+  // never lower than wide: the sketch is square, so the frame never collapses and jumps back
   const fit = () => {
-    viewer.style.height = body.scrollHeight + 'px';
+    viewer.style.height = Math.max(body.scrollHeight, viewer.clientWidth) + 'px';
   };
   observer = new ResizeObserver(fit);   // measure again whenever the content height changes
   observer.observe(body);
