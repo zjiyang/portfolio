@@ -5,7 +5,7 @@
 .site-nav {
   display: flex;
   gap: 24px;
-  margin-bottom: 32px;
+  margin-bottom: var(--edge);   /* nav → content: the same 27px as the screen's top edge → nav */
   font-size: 14px;
   /*text-transform: uppercase; /* show nav text in capitals */
 }
@@ -22,8 +22,11 @@
   opacity: 0.6;
 }
 
-/* the link of the page you are on (aria-current="page") */
+/* the link of the page you are on (aria-current="page").
+   Helvetica Neue has nothing heavier than Bold, and the labels are Bold too,
+   so a very thin outline makes the nav a little heavier than every other bold word. */
 .site-nav a[aria-current] {
   color: var(--text);
   font-weight: 600;
+  -webkit-text-stroke: 0.6px currentColor;
 }

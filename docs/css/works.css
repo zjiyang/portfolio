@@ -101,7 +101,7 @@
   line-height: 1.15;
   position: fixed;
   left: 50%;
-  bottom: calc(var(--edge) + 15px + 10px);   /* the dots (15px) and a 10px gap */
+  bottom: calc(var(--edge) + 15px + 9px);    /* the dots (15px) and a 9px gap */
   z-index: 1;
   margin: 0;
   white-space: nowrap;
@@ -124,7 +124,7 @@
   z-index: 1;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 0;
   font: inherit;
   font-size: 14px;
@@ -200,7 +200,7 @@ body:has(.record-button:hover) .record-text,
   bottom: var(--edge);
   z-index: 1;
   display: flex;
-  gap: 16px;
+  gap: 18px;
   transform: translateX(-50%);   /* move left by half its own width, so it sits in the middle */
   mix-blend-mode: difference;
 }
@@ -240,7 +240,7 @@ body:has(.record-button:hover) .record-text,
 
 
   .record {
-    top: calc(var(--edge) + 32px);      /* under the nav */
+    top: calc(var(--edge) + 33px);      /* under the nav */
   }
 }
 

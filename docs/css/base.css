@@ -7,16 +7,26 @@
              The works read them too (through js/lib/colors.js), so this is the only place to change them.
    --text:   the main text
    --muted:  quieter text: nav links, labels, credits
-   --accent: the selection background for text on About
+   --accent: the background of selected text, on every page
    --edge:   the space between the window's edges and everything on the page.
-             The page padding, and everything that floats near an edge, uses it. */
+             The page padding, and everything that floats near an edge, uses it.
+
+   Spacing: every distance on the site is a multiple of 3px (3, 9, 15, 27, 42 ...),
+   so the distances relate to each other. The page edge, nav → content and the columns on Sketches
+   are all 27, and very small details use 3.
+   Things on the same level sit the same distance apart; things that belong together sit closer.
+   (Not spacing, so not on this grid: font sizes, line heights, the dots' size,
+   and the 1px inside buttons.) */
 :root {
   --black: #171717;
   --white: #ffffff;
   --text: var(--black);
   --muted: #999;
   --accent: #ffd500bd;
-  --edge: 21px;
+  --edge: 27px;     /* also the space between the nav and the content below it (nav.css) */
+  --label: 120px;   /* the label column of every "label + text" list (info.css).
+                       Long text columns are set as multiples of it:
+                       About = 6 × label, the notes on Sketches = 3 × label. */
 }
 
 body {
@@ -46,6 +56,11 @@ input {
      a little under the mouse (the Films / Code / Email lines on About)
    - underline = a switch: it changes this page (More info)
    - a page's link that leaves the site (like More on Vimeo) sits in the bottom right corner */
+/* Selected text, on every page: the site's yellow accent */
+::selection {
+  background-color: var(--accent);
+}
+
 a {
   color: var(--muted);
   text-decoration: none;
