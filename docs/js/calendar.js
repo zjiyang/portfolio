@@ -1,4 +1,4 @@
-// When a new sketch is ready, make its folder (sketches/<date>/) and add its date here.
+// When a new sketch is ready, make its folder (sketches/<month>/<date>/, e.g. sketches/2026-12/2026-12-04/) and add its date here.
 // Only days with a sketch are listed; the calendar draws every day of the month by itself.
 // In the brackets, list the image files in that day's references folder, or leave it empty []
 const sketches = {
@@ -18,7 +18,7 @@ const sketches = {
     '2026-11-22': [],
     '2026-11-24': [],
     '2026-12-04': [],
-    //'2026-12-05': [],
+    '2026-12-18': [],
 };
 const dates = Object.keys(sketches);
 
@@ -122,12 +122,17 @@ function drawMonth(i) {
   }
 }
 
+// Where a day's files live: each month has its own folder ("2026-11-19" → "2026-11/2026-11-19")
+function folderOf(date) {
+  return `${date.slice(0, 7)}/${date}`;
+}
+
 // Play a day's sketch. If the day is in another month, turn the calendar to that month first.
 function show(date) {
   activeDate = date;
   history.replaceState(null, '', `#${date}`);   // the address ends with #2026-11-19, so a day can be linked to
   if (observer) observer.disconnect();         // stop measuring the old page: while it unloads it measures 0 and the frame would collapse
-  viewer.src = `${date}/index.html`;
+  viewer.src = `${folderOf(date)}/index.html`;
   const i = monthOf(date);
   if (i !== shown) {
     drawMonth(i);
@@ -185,7 +190,7 @@ let currentDate = null;
 function showNote(date) {
   currentDate = date;
   note.innerHTML = '';
-  fetch(`${date}/note.html`)
+  fetch(`${folderOf(date)}/note.html`)
     .then(res => (res.ok ? res.text() : ''))
     .then(html => {
       if (date !== currentDate) return;    // if you click fast, don't show the previous day's note
@@ -203,14 +208,14 @@ function showRefs(date) {
 
   let n = 0;
   const img = document.createElement('img');
-  img.src = `${date}/references/${files[n]}`;
+  img.src = `${folderOf(date)}/references/${files[n]}`;
   big.appendChild(img);
 
   if (files.length > 1) {
     img.style.cursor = 'pointer';
     img.onclick = () => {
       n = (n + 1) % files.length;   // after the last one, go back to the first
-      img.src = `${date}/references/${files[n]}`;
+      img.src = `${folderOf(date)}/references/${files[n]}`;
     };
   }
 }
